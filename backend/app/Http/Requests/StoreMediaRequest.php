@@ -28,6 +28,7 @@ class StoreMediaRequest extends FormRequest
             'year' => $isPatch ? 'sometimes|integer|min:1900|max:2100' : 'required|integer|min:1900|max:2100',
             'synopsis' => 'nullable|string',
             'image' => 'nullable|string',
+            'file_path' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:10240',
             'genre' => 'nullable|string',
         ];
     }
@@ -42,6 +43,9 @@ class StoreMediaRequest extends FormRequest
             'score.min' => 'Skor tidak boleh kurang dari 0',
             'score.max' => 'Skor tidak boleh lebih dari 10',
             'year.required' => 'Tahun rilis wajib diisi',
+            'file_path.image' => 'File yang diunggah harus berupa gambar',
+            'file_path.mimes' => 'Format gambar harus jpg, jpeg, png, atau webp',
+            'file_path.max' => 'Ukuran gambar maksimal 10 MB',
         ];
     }
 }

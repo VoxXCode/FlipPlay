@@ -11,6 +11,8 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call(CreatorSeeder::class);
+
         $user1 = User::firstOrCreate(
             ['email' => 'budi@flipplay.test'],
             [

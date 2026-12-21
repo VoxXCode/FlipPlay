@@ -19,6 +19,7 @@ class Media extends Model
         'year',
         'synopsis',
         'image',
+        'file_path',
         'genre',
     ];
 
