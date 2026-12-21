@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creator Studio - FlipPlay</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="./src/output.css">
+    <script src="config.js"></script>
+    <script src="api.js"></script>
+    <script>
+        (function enforceCreatorGuard() {
+            const token = getToken();
+            const role = getUserRole();
+            if (!token) {
+                window.location.replace('login.html?reason=auth_required');
+            } else if (role !== 'creator') {
+                window.location.replace('login.html?reason=creator_only');
+            }
+        })();
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-300 antialiased min-h-screen flex flex-col">
+
+    <header class="sticky top-0 z-40 bg-slate-950 border-b border-white/10 shadow-lg">
+        <nav class="max-w-[90rem] mx-auto flex items-center justify-between px-6 py-4">
+            <div class="flex items-center gap-4">
+                <a href="index.html" class="text-2xl font-extrabold text-white">
+                    Flip<span class="text-orange-500">Play</span>
+                </a>
+                <span class="bg-orange-600/20 text-orange-400 border border-orange-500/30 text-xs font-bold px-2.5 py-1 rounded-full">
+                    Creator Studio
+                </span>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <span id="creator-name-badge" class="hidden sm:inline-block text-xs text-slate-400"></span>
+                <a href="index.html" class="bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition">
+                    <i class="fa-solid fa-house mr-1.5"></i>Beranda
+                </a>
+                <button id="btn-logout" type="button" class="bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/30 text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition cursor-pointer">
+                    <i class="fa-solid fa-right-from-bracket mr-1.5"></i>Keluar
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="flex-1 max-w-[90rem] w-full mx-auto px-6 py-8">
+        <div id="global-alert" class="hidden mb-6 p-4 rounded-xl border text-sm font-medium flex items-center justify-between gap-4">
+            <span id="global-alert-text"></span>
+            <button type="button" onclick="document.getElementById('global-alert').classList.add('hidden')" class="text-xs opacity-70 hover:opacity-100 cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <section class="lg:col-span-5 bg-slate-900 border border-white/10 rounded-2xl p-6 shadow-xl">
+                <div class="flex items-center justify-between mb-5 pb-4 border-b border-white/10">
+                    <div>
+                        <h1 id="form-title" class="text-xl font-bold text-white">Tambah Konten Baru</h1>
+                        <p class="text-xs text-slate-400 mt-1">Kelola katalog anime, film, atau manga FlipPlay.</p>
+                    </div>
+                    <button id="btn-cancel-edit" type="button" class="hidden text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg cursor-pointer">
+                        Batal Edit
+                    </button>
+                </div>
+
+                <form id="media-form" class="space-y-4" novalidate>
+                    <div>
+                        <label for="title" class="block text-xs font-semibold text-slate-300 mb-1.5">Judul Konten *</label>
+                        <input id="title" name="title" type="text" placeholder="Contoh: Solo Leveling Season 2"
+                            class="w-full bg-slate-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        <p id="error-title" class="hidden text-xs text-red-400 mt-1"></p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="type" class="block text-xs font-semibold text-slate-300 mb-1.5">Tipe *</label>
+                            <select id="type" name="type"
+                                class="w-full bg-slate-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <option value="TV Series">TV Series</option>
+                                <option value="Movie">Movie</option>
+                                <option value="TV">TV</option>
+                                <option value="Manga">Manga</option>
+                                <option value="Manhwa">Manhwa</option>
+                                <option value="Manhua">Manhua</option>
+                            </select>
+                            <p id="error-type" class="hidden text-xs text-red-400 mt-1"></p>
+                        </div>
+
+                        <div>
+                            <label for="year" class="block text-xs font-semibold text-slate-300 mb-1.5">Tahun Rilis *</label>
+                            <input id="year" name="year" type="number" placeholder="2025" value="2025"
+                                class="w-full bg-slate-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            <p id="error-year" class="hidden text-xs text-red-400 mt-1"></p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="score" class="block text-xs font-semibold text-slate-300 mb-1.5">Skor (0 - 10) *</label>
+                            <input id="score" name="score" type="number" step="0.01" placeholder="8.85"
+                                class="w-full bg-slate-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            <p id="error-score" class="hidden text-xs text-red-400 mt-1"></p>
+                        </div>
+
+                        <div>
+                            <label for="genre" class="block text-xs font-semibold text-slate-300 mb-1.5">Genre</label>
+                            <input id="genre" name="genre" type="text" placeholder="Action, Fantasy"
+                                class="w-full bg-slate-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            <p id="error-genre" class="hidden text-xs text-red-400 mt-1"></p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="synopsis" class="block text-xs font-semibold text-slate-300 mb-1.5">Sinopsis</label>
+                        <textarea id="synopsis" name="synopsis" rows="3" placeholder="Ringkasan cerita..."
+                            class="w-full bg-slate-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-orange-500 resize-none"></textarea>
+                        <p id="error-synopsis" class="hidden text-xs text-red-400 mt-1"></p>
+                    </div>
+
+                    <div>
+                        <label for="file_path" class="block text-xs font-semibold text-slate-300 mb-1.5">Upload Cover / Thumbnail (JPG, PNG, WEBP, maks 10MB)</label>
+                        <input id="file_path" name="file_path" type="file" accept="image/jpeg,image/png,image/webp"
+                            class="w-full bg-slate-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-orange-600 file:text-white hover:file:bg-orange-500 cursor-pointer">
+                        <p id="error-file_path" class="hidden text-xs text-red-400 mt-1"></p>
+
+                        <div id="image-preview-wrapper" class="hidden mt-3 flex items-center gap-3 bg-slate-950 p-2.5 rounded-xl border border-white/10">
+                            <img id="image-preview" src="" alt="Preview cover" class="w-12 h-16 object-cover rounded-lg border border-white/10">
+                            <span id="image-preview-label" class="text-xs text-slate-400">Preview cover terpilih</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btn-submit-media"
+                        class="w-full bg-orange-600 hover:bg-orange-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-xl transition shadow-lg shadow-orange-600/20 flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-floppy-disk text-xs"></i>
+                        <span>Simpan Konten</span>
+                    </button>
+                </form>
+            </section>
+
+            <section class="lg:col-span-7 bg-slate-900 border border-white/10 rounded-2xl p-6 shadow-xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-white/10">
+                    <div>
+                        <h2 class="text-xl font-bold text-white">Daftar Konten FlipPlay</h2>
+                        <p id="studio-total-label" class="text-xs text-slate-400 mt-0.5">Memuat daftar konten...</p>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <input id="studio-search" type="text" placeholder="Cari judul..."
+                            class="bg-slate-950 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        <button id="btn-refresh-studio" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer" title="Muat ulang">
+                            <i class="fa-solid fa-rotate"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="studio-list-container" class="space-y-3 min-h-[300px]"></div>
+
+                <div id="studio-pagination" class="flex items-center justify-center gap-2 mt-6"></div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        let editingMediaId = null;
+        let currentPage = 1;
+        let currentSearch = '';
+        let loadedMediaMap = new Map();
+
+        const globalAlert = document.getElementById('global-alert');
+        const globalAlertText = document.getElementById('global-alert-text');
+        const mediaForm = document.getElementById('media-form');
+        const submitBtn = document.getElementById('btn-submit-media');
+        const formTitle = document.getElementById('form-title');
+        const cancelEditBtn = document.getElementById('btn-cancel-edit');
+        const fileInput = document.getElementById('file_path');
+        const previewWrapper = document.getElementById('image-preview-wrapper');
+        const previewImg = document.getElementById('image-preview');
+        const previewLabel = document.getElementById('image-preview-label');
+        const listContainer = document.getElementById('studio-list-container');
+        const paginationEl = document.getElementById('studio-pagination');
+        const totalLabel = document.getElementById('studio-total-label');
+
+        function showAlert(message, type = 'success') {
+            globalAlertText.textContent = message;
+            globalAlert.classList.remove('hidden', 'bg-red-500/10', 'border-red-500/30', 'text-red-300', 'bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-300');
+            if (type === 'error') {
+                globalAlert.classList.add('bg-red-500/10', 'border-red-500/30', 'text-red-300');
+            } else {
+                globalAlert.classList.add('bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-300');
+            }
+        }
+
+        function resetFormState() {
+            editingMediaId = null;
+            mediaForm.reset();
+            clearFieldErrors(mediaForm);
+            formTitle.textContent = 'Tambah Konten Baru';
+            submitBtn.innerHTML = '<i class="fa-solid fa-floppy-disk text-xs"></i><span>Simpan Konten</span>';
+            cancelEditBtn.classList.add('hidden');
+            previewWrapper.classList.add('hidden');
+            previewImg.src = '';
+        }
+
+        cancelEditBtn.addEventListener('click', resetFormState);
+
+        fileInput.addEventListener('change', () => {
+            const file = fileInput.files[0];
+            if (!file) {
+                if (!editingMediaId) previewWrapper.classList.add('hidden');
+                return;
+            }
+            previewImg.src = URL.createObjectURL(file);
+            previewLabel.textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
+            previewWrapper.classList.remove('hidden');
+        });
+
+        document.getElementById('btn-logout').addEventListener('click', logoutUser);
+
+        function renderStudioSkeleton() {
+            listContainer.innerHTML = Array.from({ length: 4 }).map(() => `
+                <div class="animate-pulse flex items-center gap-4 p-3.5 bg-slate-950/60 border border-white/5 rounded-xl">
+                    <div class="w-14 h-20 bg-slate-800 rounded-lg"></div>
+                    <div class="flex-1 space-y-2">
+                        <div class="h-4 bg-slate-800 rounded w-1/2"></div>
+                        <div class="h-3 bg-slate-800 rounded w-1/3"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function loadStudioMedia(page = 1) {
+            currentPage = page;
+            renderStudioSkeleton();
+            totalLabel.textContent = 'Memuat data dari server...';
+
+            try {
+                const query = currentSearch ? `&title=${encodeURIComponent(currentSearch)}` : '';
+                const result = await apiFetch(`/creator-studio/media?page=${page}&per_page=8${query}`);
+                const items = result.data || [];
+                const meta = result.meta || {};
+
+                totalLabel.textContent = `Menampilkan ${items.length} dari total ${meta.total ?? items.length} konten`;
+                loadedMediaMap.clear();
+                items.forEach((item) => loadedMediaMap.set(item.id, item));
+
+                if (items.length === 0) {
+                    listContainer.innerHTML = '<div class="py-12 text-center text-sm text-slate-500">Belum ada konten yang cocok.</div>';
+                    paginationEl.innerHTML = '';
+                    return;
+                }
+
+                listContainer.innerHTML = items.map((item) => {
+                    const thumb = item.file_url || item.image || 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx154587-qQTzQnEJJ3oB.jpg';
+                    const safeTitle = escapeHtml(item.title);
+                    const safeType = escapeHtml(item.type);
+                    const safeGenre = escapeHtml(item.genre || '-');
+                    const fileLinkHtml = item.file_url
+                        ? `<a href="${escapeHtml(item.file_url)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-emerald-400 hover:text-emerald-300 underline"><i class="fa-solid fa-image mr-1"></i>Buka File Upload</a>`
+                        : '';
+
+                    return `
+                        <article class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-3.5 bg-slate-950/70 border border-white/5 hover:border-orange-500/30 rounded-xl transition">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <img src="${escapeHtml(thumb)}" alt="${safeTitle}" referrerpolicy="no-referrer" class="w-12 h-16 object-cover rounded-lg border border-white/10 flex-shrink-0 bg-slate-900">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <span class="bg-orange-500/20 text-orange-400 text-[10px] font-bold px-2 py-0.5 rounded">${safeType}</span>
+                                        <span class="text-xs text-orange-400 font-semibold"><i class="fa-solid fa-star text-[10px]"></i> ${Number(item.score).toFixed(2)}</span>
+                                        <span class="text-xs text-slate-500">${item.year}</span>
+                                    </div>
+                                    <h3 class="text-sm font-bold text-white truncate" title="${safeTitle}">${safeTitle}</h3>
+                                    <p class="text-[11px] text-slate-400 truncate mt-0.5">Genre: ${safeGenre}</p>
+                                    ${fileLinkHtml}
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 flex-shrink-0">
+                                <button type="button" data-edit-id="${item.id}" class="btn-edit bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-3 py-2 rounded-lg transition cursor-pointer">
+                                    <i class="fa-solid fa-pen-to-square mr-1"></i>Edit
+                                </button>
+                                <button type="button" data-delete-id="${item.id}" class="btn-delete bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/30 text-xs font-semibold px-3 py-2 rounded-lg transition cursor-pointer">
+                                    <i class="fa-solid fa-trash mr-1"></i>Hapus
+                                </button>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+
+                listContainer.querySelectorAll('.btn-edit').forEach((btn) => {
+                    btn.addEventListener('click', () => startEditMedia(Number(btn.getAttribute('data-edit-id'))));
+                });
+
+                listContainer.querySelectorAll('.btn-delete').forEach((btn) => {
+                    btn.addEventListener('click', () => deleteMedia(Number(btn.getAttribute('data-delete-id')), btn));
+                });
+
+                renderPagination(meta);
+            } catch (error) {
+                if (error.status === 403) {
+                    showAlert('Akses ditolak (403): Kamu tidak memiliki role creator.', 'error');
+                } else {
+                    showAlert(error.message || 'Gagal memuat konten Creator Studio.', 'error');
+                }
+                listContainer.innerHTML = '<div class="py-10 text-center text-xs text-red-400">Gagal memuat daftar konten.</div>';
+            }
+        }
+
+        function renderPagination(meta) {
+            paginationEl.innerHTML = '';
+            if (!meta.last_page || meta.last_page <= 1) return;
+
+            if (meta.current_page > 1) {
+                const prevBtn = document.createElement('button');
+                prevBtn.type = 'button';
+                prevBtn.textContent = 'Sebelumnya';
+                prevBtn.className = 'bg-slate-950 hover:bg-slate-800 border border-white/10 text-xs px-3 py-1.5 rounded-lg cursor-pointer';
+                prevBtn.addEventListener('click', () => loadStudioMedia(meta.current_page - 1));
+                paginationEl.appendChild(prevBtn);
+            }
+
+            const info = document.createElement('span');
+            info.textContent = `Halaman ${meta.current_page} / ${meta.last_page}`;
+            info.className = 'text-xs text-slate-400 px-2';
+            paginationEl.appendChild(info);
+
+            if (meta.current_page < meta.last_page) {
+                const nextBtn = document.createElement('button');
+                nextBtn.type = 'button';
+                nextBtn.textContent = 'Berikutnya';
+                nextBtn.className = 'bg-slate-950 hover:bg-slate-800 border border-white/10 text-xs px-3 py-1.5 rounded-lg cursor-pointer';
+                nextBtn.addEventListener('click', () => loadStudioMedia(meta.current_page + 1));
+                paginationEl.appendChild(nextBtn);
+            }
+        }
+
+        function startEditMedia(id) {
+            const item = loadedMediaMap.get(id);
+            if (!item) return;
+
+            editingMediaId = id;
+            clearFieldErrors(mediaForm);
+            document.getElementById('title').value = item.title || '';
+            document.getElementById('type').value = item.type || 'TV Series';
+            document.getElementById('year').value = item.year || 2025;
+            document.getElementById('score').value = item.score || 8.0;
+            document.getElementById('genre').value = item.genre || '';
+            document.getElementById('synopsis').value = item.synopsis || '';
+            fileInput.value = '';
+
+            const existingThumb = item.file_url || item.image;
+            if (existingThumb) {
+                previewImg.src = existingThumb;
+                previewLabel.textContent = 'Gambar saat ini (pilih file baru untuk mengganti)';
+                previewWrapper.classList.remove('hidden');
+            } else {
+                previewWrapper.classList.add('hidden');
+            }
+
+            formTitle.textContent = `Edit Konten #${id}`;
+            submitBtn.innerHTML = '<i class="fa-solid fa-pen text-xs"></i><span>Simpan Perubahan</span>';
+            cancelEditBtn.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function deleteMedia(id, btnEl) {
+            const item = loadedMediaMap.get(id);
+            const confirmed = confirm(`Yakin ingin menghapus "${item ? item.title : 'konten ini'}"? Tindakan ini tidak bisa dibatalkan.`);
+            if (!confirmed) return;
+
+            btnEl.disabled = true;
+            btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Menghapus...';
+
+            try {
+                await apiFetch(`/creator-studio/media/${id}`, { method: 'DELETE' });
+                showAlert('Konten berhasil dihapus.', 'success');
+                if (editingMediaId === id) resetFormState();
+                await loadStudioMedia(currentPage);
+            } catch (error) {
+                if (error.status === 403) {
+                    showAlert('Akses ditolak (403): Hanya creator yang berhak menghapus.', 'error');
+                } else if (error.status === 404) {
+                    showAlert('Konten tidak ditemukan atau sudah dihapus sebelumnya.', 'error');
+                    loadStudioMedia(currentPage);
+                } else {
+                    showAlert(error.message || 'Gagal menghapus konten.', 'error');
+                }
+            } finally {
+                btnEl.disabled = false;
+            }
+        }
+
+        mediaForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            clearFieldErrors(mediaForm);
+            globalAlert.classList.add('hidden');
+
+            const formData = new FormData(mediaForm);
+            if (!fileInput.files || fileInput.files.length === 0) {
+                formData.delete('file_path');
+            }
+
+            let endpoint = '/creator-studio/media';
+            if (editingMediaId) {
+                endpoint = `/creator-studio/media/${editingMediaId}`;
+                formData.append('_method', 'PATCH');
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs"></i><span>Menyimpan...</span>';
+
+            try {
+                await apiFetch(endpoint, {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                showAlert(editingMediaId ? 'Konten berhasil diperbarui!' : 'Konten baru berhasil ditambahkan ke FlipPlay!', 'success');
+                resetFormState();
+                await loadStudioMedia(1);
+            } catch (error) {
+                if (error.status === 422 && error.body?.errors) {
+                    showFieldErrors(mediaForm, error.body.errors);
+                } else if (error.status === 403) {
+                    showAlert('Akses ditolak (403): Kamu tidak punya hak akses Creator Studio.', 'error');
+                } else {
+                    showAlert(error.message || 'Gagal menyimpan konten.', 'error');
+                }
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = editingMediaId
+                    ? '<i class="fa-solid fa-pen text-xs"></i><span>Simpan Perubahan</span>'
+                    : '<i class="fa-solid fa-floppy-disk text-xs"></i><span>Simpan Konten</span>';
+            }
+        });
+
+        let searchDebounce = null;
+        document.getElementById('studio-search').addEventListener('input', (e) => {
+            clearTimeout(searchDebounce);
+            searchDebounce = setTimeout(() => {
+                currentSearch = e.target.value.trim();
+                loadStudioMedia(1);
+            }, 300);
+        });
+
+        document.getElementById('btn-refresh-studio').addEventListener('click', () => loadStudioMedia(currentPage));
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const me = await apiFetch('/auth/me');
+                if (me?.user?.role !== 'creator') {
+                    window.location.replace('login.html?reason=creator_only');
+                    return;
+                }
+                const badge = document.getElementById('creator-name-badge');
+                if (badge) badge.textContent = `${me.user.name} (${me.user.role})`;
+                await loadStudioMedia(1);
+            } catch {
+            }
+        });
+    </script>
+</body>
+</html>

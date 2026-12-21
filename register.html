@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Akun - FlipPlay</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="./src/output.css">
+</head>
+<body class="bg-slate-950 text-slate-300 antialiased min-h-screen flex flex-col">
+
+    <header class="bg-slate-950 border-b border-white/10">
+        <nav class="max-w-[90rem] mx-auto flex items-center justify-between px-6 py-4">
+            <a href="index.html" class="text-2xl font-extrabold text-white">
+                Flip<span class="text-orange-500">Play</span>
+            </a>
+            <div class="flex items-center gap-4 text-sm">
+                <a href="index.html" class="hover:text-white transition">Beranda</a>
+                <a href="login.html" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-4 py-2 rounded-full transition">Masuk</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="flex-1 flex items-center justify-center px-6 py-12">
+        <div class="w-full max-w-md bg-slate-900 border border-white/10 rounded-2xl p-8 shadow-2xl">
+            <div class="text-center mb-6">
+                <h1 class="text-2xl font-extrabold text-white">Daftar Flip<span class="text-orange-500">Play</span></h1>
+                <p class="text-sm text-slate-400 mt-1">Buat akun baru (role default: user) untuk menyimpan koleksi favoritmu.</p>
+            </div>
+
+            <div id="status-banner" class="hidden mb-5 p-3.5 rounded-xl text-xs font-medium border"></div>
+
+            <form id="register-form" class="space-y-4" novalidate>
+                <div>
+                    <label for="name" class="block text-sm font-medium text-slate-300 mb-1.5">Nama Lengkap</label>
+                    <input id="name" name="name" type="text" placeholder="Masukkan nama lengkap" required
+                        class="w-full bg-slate-950 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-orange-500 transition">
+                    <p id="error-name" class="hidden text-xs text-red-400 mt-1.5"></p>
+                </div>
+
+                <div>
+                    <label for="email" class="block text-sm font-medium text-slate-300 mb-1.5">Alamat Email</label>
+                    <input id="email" name="email" type="email" placeholder="nama@email.com" required
+                        class="w-full bg-slate-950 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-orange-500 transition">
+                    <p id="error-email" class="hidden text-xs text-red-400 mt-1.5"></p>
+                </div>
+
+                <div>
+                    <label for="password" class="block text-sm font-medium text-slate-300 mb-1.5">Password</label>
+                    <input id="password" name="password" type="password" placeholder="Minimal 6 karakter" required
+                        class="w-full bg-slate-950 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-orange-500 transition">
+                    <p id="error-password" class="hidden text-xs text-red-400 mt-1.5"></p>
+                </div>
+
+                <button type="submit" id="register-submit-btn"
+                    class="w-full bg-orange-600 hover:bg-orange-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-xl transition shadow-lg shadow-orange-600/20 flex items-center justify-center gap-2 cursor-pointer">
+                    <span>Daftar Sekarang</span>
+                </button>
+            </form>
+
+            <p class="text-center text-xs text-slate-400 mt-6">
+                Sudah punya akun?
+                <a href="login.html" class="text-orange-400 hover:text-orange-300 font-semibold">Masuk di sini</a>
+            </p>
+        </div>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="api.js"></script>
+    <script>
+        const statusBanner = document.getElementById('status-banner');
+        const registerForm = document.getElementById('register-form');
+        const submitBtn = document.getElementById('register-submit-btn');
+
+        function showBanner(message, type = 'error') {
+            statusBanner.textContent = message;
+            statusBanner.classList.remove('hidden', 'bg-red-500/10', 'border-red-500/30', 'text-red-300', 'bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-300');
+            if (type === 'success') {
+                statusBanner.classList.add('bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-300');
+            } else {
+                statusBanner.classList.add('bg-red-500/10', 'border-red-500/30', 'text-red-300');
+            }
+        }
+
+        registerForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            clearFieldErrors(registerForm);
+            statusBanner.classList.add('hidden');
+
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs"></i><span>Mendaftarkan...</span>';
+
+            try {
+                await apiFetch('/auth/register', {
+                    method: 'POST',
+                    body: JSON.stringify({ name, email, password }),
+                });
+
+                window.location.href = 'login.html?registered=1';
+            } catch (error) {
+                if (error.status === 422 && error.body?.errors) {
+                    showFieldErrors(registerForm, error.body.errors);
+                } else {
+                    showBanner(error.message || 'Gagal mendaftar. Pastikan server backend aktif.');
+                }
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<span>Daftar Sekarang</span>';
+            }
+        });
+    </script>
+</body>
+</html>

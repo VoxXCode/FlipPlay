@@ -1,15 +1,18 @@
 @import "tailwindcss";
 @source "../index.html";
+@source "../login.html";
+@source "../register.html";
+@source "../creator-studio.html";
 @source "../script.js";
+@source "../api.js";
 
 @theme {
-  --color-primary: #15803d;    /* Hijau Utama */
-  --color-secondary: #22c55e;  /* Hijau Cerah */
-  --color-accent: #86efac;     /* Hijau Muda */
-  --color-surface: #f0fdf4;    /* Warna Latar Soft */
-  --color-text-main: #022c22;  /* Warna Teks Gelap */
+  --color-primary: #15803d;
+  --color-secondary: #22c55e;
+  --color-accent: #86efac;
+  --color-surface: #f0fdf4;
+  --color-text-main: #022c22;
 
-  /* Tambahan untuk tema dark */
-  --color-dark: #04130d;       /* Latar utama dark */
-  --color-card: #0a1f16;       /* Latar kartu dark */
+  --color-dark: #04130d;
+  --color-card: #0a1f16;
 }
