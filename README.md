@@ -102,3 +102,61 @@ Base URL: `http://127.0.0.1:8000/api`
   cd backend
   php artisan test --filter=FlipPlayApiTest
   ```
+
+## Panduan Deploy Production (TiDB Cloud Starter + Railway + Vercel)
+
+Susunan layanan yang direkomendasikan (semuanya tersedia paket gratis):
+- **Database (MySQL)**: **TiDB Cloud Starter**
+- **Backend (Laravel 12 API)**: **Railway** (`Root Directory: /backend`)
+- **Frontend (Static HTML/JS)**: **Vercel**
+
+### 1. Buat Database di TiDB Cloud Starter
+1. Daftar/login di [tidbcloud.com](https://tidbcloud.com) → **Create Cluster** → pilih **Starter (\$0/month)** dan region **AWS Singapore (`ap-southeast-1`)**.
+2. Setelah aktif, buka **SQL Editor** dan jalankan: `CREATE DATABASE flipplay;`.
+3. Klik **Connect** → **Generate Password**, lalu catat `HOST`, `PORT` (`4000`), `USER`, dan `PASSWORD`.
+
+### 2. Deploy Backend Laravel ke Railway
+1. Push perubahan terbaru ke GitHub (pastikan `backend/.env` tidak ikut ter-commit).
+2. Di [railway.app](https://railway.app), klik **New Project → Deploy from GitHub repo** dan pilih repository FlipPlay.
+3. Buka **Settings → Root Directory**, isi dengan `/backend`.
+4. Di tab **Variables** (gunakan **Raw Editor**), isi environment variable production:
+   ```env
+   APP_NAME=FlipPlay
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_KEY=base64:ISI_DENGAN_HASIL_key_generate_show
+   APP_URL=https://NAMA-BACKEND.up.railway.app
+
+   DB_CONNECTION=mysql
+   DB_HOST=gateway01.ap-southeast-1.prod.aws.tidbcloud.com
+   DB_PORT=4000
+   DB_DATABASE=flipplay
+   DB_USERNAME=USERNAME_TIDB.root
+   DB_PASSWORD=PASSWORD_TIDB
+   MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt
+
+   JWT_SECRET=ISI_DENGAN_SECRET_BARU
+   JWT_ALGO=HS256
+
+   FILESYSTEM_DISK=public
+   LOG_CHANNEL=stderr
+   LOG_STDERR_FORMATTER=\Monolog\Formatter\JsonFormatter
+   CORS_ALLOWED_ORIGINS=https://NAMA-FRONTEND.vercel.app
+   ```
+5. Tambahkan **Volume** pada **Settings → Volumes** dengan Mount Path: `/app/storage/app/public` agar gambar upload Creator Studio tidak hilang saat redeploy.
+6. Buka **Shell** container Railway lalu jalankan:
+   ```bash
+   php artisan migrate --force
+   php artisan db:seed --force
+   php artisan storage:link
+   ```
+
+### 3. Deploy Frontend ke Vercel
+1. Di [`config.js`](config.js), ubah `API_BASE_URL` menjadi URL Railway Anda (`https://NAMA-BACKEND.up.railway.app/api`), lalu commit & push ke GitHub.
+2. Di [vercel.com](https://vercel.com), klik **Add New → Project** → import repository FlipPlay.
+3. Pada pengaturan build:
+   - **Framework Preset**: `Other`
+   - **Build Command**: *(kosongkan)*
+   - **Output Directory**: `./`
+4. Klik **Deploy** untuk mendapatkan URL `https://NAMA-FRONTEND.vercel.app`.
+5. Pastikan `CORS_ALLOWED_ORIGINS` di Railway sudah persis sama dengan URL Vercel tersebut (tanpa tanda `/` di akhir).
