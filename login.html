@@ -1,166 +1,536 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk - FlipPlay</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="./src/output.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Masuk - FlipPlay</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root {
+    --bg: #101010;
+    --panel: #0c0c0c;
+    --field: #181818;
+    --line: #2a2a2a;
+    --text: #f5f5f5;
+    --muted: #a8a8a8;
+    --accent: #ff7a40;
+    --accent-hover: #ff8e5c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    background: var(--bg);
+  }
+  .card {
+    width: 100%;
+    min-height: 100vh;
+    background: var(--bg);
+    display: grid;
+    grid-template-columns: minmax(300px, 38%) 1fr;
+  }
+  aside {
+    background: var(--panel);
+    padding: 48px 52px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 32px;
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .brand-group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text);
+    text-decoration: none;
+    width: fit-content;
+  }
+  .brand span.accent { color: var(--accent); }
+  .logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #101010;
+    font-weight: 900;
+    font-size: 18px;
+    display: grid;
+    place-items: center;
+  }
+  .back-link {
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    transition: color 0.15s;
+  }
+  .back-link:hover { color: var(--text); }
+  .qr {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+  .qr svg {
+    width: 60px;
+    height: 60px;
+    flex: none;
+    background: #fff;
+    padding: 5px;
+    border-radius: 6px;
+  }
+  .qr h2 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+  .qr p {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  main {
+    display: grid;
+    place-items: center;
+    padding: 48px 32px;
+  }
+  form {
+    width: 100%;
+    max-width: 380px;
+  }
+  h1 {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 26px;
+    line-height: 1.5;
+  }
+  .banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.45;
+    border: 1px solid transparent;
+  }
+  .banner.show { display: block; }
+  .banner.error {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+  }
+  .banner.success {
+    background: rgba(16, 185, 129, 0.12);
+    border-color: rgba(16, 185, 129, 0.35);
+    color: #6ee7b7;
+  }
+  .banner.warning {
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.35);
+    color: #fcd34d;
+  }
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    color: #d4d4d4;
+    margin-bottom: 7px;
+    font-weight: 500;
+  }
+  .field-error {
+    display: none;
+    font-size: 11.5px;
+    color: #f87171;
+    margin-top: 5px;
+  }
+  .field-error:not(.hidden) { display: block; }
+  input, button, .btn-link {
+    width: 100%;
+    height: 44px;
+    font: inherit;
+    font-size: 13.5px;
+    color: var(--text);
+    border-radius: 10px;
+    border: 1px solid transparent;
+  }
+  input {
+    background: var(--field);
+    border-color: var(--line);
+    padding: 0 12px;
+    transition: border-color 0.15s;
+  }
+  input::placeholder { color: #6b6b6b; }
+  input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 8px 0 18px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .meta-row a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .meta-row a:hover { text-decoration: underline; }
+  button, .btn-link {
+    cursor: pointer;
+    background: var(--field);
+    border-color: var(--line);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+  }
+  button:hover, .btn-link:hover {
+    background: #232323;
+    border-color: #3f3f3f;
+  }
+  button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+    font-weight: 700;
+    border-radius: 99px;
+  }
+  .primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .or {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 18px 0 14px;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+  .or::before, .or::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+  .social {
+    display: grid;
+    gap: 9px;
+  }
+  .google-btn-wrap {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    min-height: 44px;
+  }
+  .google-btn-wrap.hidden { display: none; }
+  .google-btn svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+  .signup-note {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .signup-note a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .signup-note a:hover { text-decoration: underline; }
+  .hidden { display: none; }
+
+  @media (max-width: 720px) {
+    .card {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 1fr;
+      min-height: 100vh;
+    }
+    aside {
+      padding: 20px 24px;
+      border-right: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .qr { display: none; }
+    main { padding: 32px 20px 40px; }
+    input, button, .btn-link {
+      height: 44px;
+      font-size: 14px;
+    }
+  }
+</style>
 </head>
-<body class="bg-slate-950 text-slate-300 antialiased min-h-screen flex flex-col">
+<body>
+<div class="card">
+  <aside>
+    <div class="brand-group">
+      <a href="index.html" class="brand">
+        <span>Flip<span class="accent">Play</span></span>
+      </a>
+    </div>
 
-    <header class="bg-slate-950 border-b border-white/10">
-        <nav class="max-w-[90rem] mx-auto flex items-center justify-between px-6 py-4">
-            <a href="index.html" class="text-2xl font-extrabold text-white">
-                Flip<span class="text-orange-500">Play</span>
-            </a>
-            <div class="flex items-center gap-4 text-sm">
-                <a href="index.html" class="hover:text-white transition">Beranda</a>
-                <a href="register.html" class="bg-orange-600 hover:bg-orange-500 text-white font-semibold px-4 py-2 rounded-full transition">Daftar</a>
-            </div>
-        </nav>
-    </header>
+    <div class="qr">
+      <div>
+        <h2>Login FlipPlay</h2>
+        <p>Masuk untuk akun pribadi dan Creator Studio.</p>
+      </div>
+    </div>
+  </aside>
 
-    <main class="flex-1 flex items-center justify-center px-6 py-12">
-        <div class="w-full max-w-md bg-slate-900 border border-white/10 rounded-2xl p-8 shadow-2xl">
-            <div class="text-center mb-6">
-                <h1 class="text-2xl font-extrabold text-white">Masuk ke Flip<span class="text-orange-500">Play</span></h1>
-                <p class="text-sm text-slate-400 mt-1">Gunakan akun kamu untuk mengakses koleksi atau Creator Studio.</p>
-            </div>
+  <main>
+    <form id="login-form" novalidate>
+      <h1>Welcome!</h1>
+      <p class="sub">Masuk dengan email dan password akun FlipPlay kamu.</p>
 
-            <div id="status-banner" class="hidden mb-5 p-3.5 rounded-xl text-xs font-medium border"></div>
+      <div id="status-banner" class="banner" role="status"></div>
 
-            <form id="login-form" class="space-y-4" novalidate>
-                <div>
-                    <label for="email" class="block text-sm font-medium text-slate-300 mb-1.5">Alamat Email</label>
-                    <input id="email" name="email" type="email" placeholder="nama@email.com" required
-                        class="w-full bg-slate-950 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-orange-500 transition">
-                    <p id="error-email" class="hidden text-xs text-red-400 mt-1.5"></p>
-                </div>
+      <div class="field">
+        <label for="email">Alamat Email</label>
+        <input type="email" id="email" name="email" placeholder="nama@email.com" autocomplete="email" required>
+        <p id="error-email" class="field-error hidden"></p>
+      </div>
 
-                <div>
-                    <label for="password" class="block text-sm font-medium text-slate-300 mb-1.5">Password</label>
-                    <input id="password" name="password" type="password" placeholder="Masukkan password" required
-                        class="w-full bg-slate-950 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-orange-500 transition">
-                    <p id="error-password" class="hidden text-xs text-red-400 mt-1.5"></p>
-                </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Masukkan password" autocomplete="current-password" required>
+        <p id="error-password" class="field-error hidden"></p>
+      </div>
 
-                <button type="submit" id="login-submit-btn"
-                    class="w-full bg-orange-600 hover:bg-orange-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-xl transition shadow-lg shadow-orange-600/20 flex items-center justify-center gap-2 cursor-pointer">
-                    <span>Masuk</span>
-                </button>
-            </form>
+      <div class="meta-row">
+      </div>
 
-            <div class="mt-6 pt-5 border-t border-white/10">
-                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2.5">Akun Demo Cepat</p>
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button" id="fill-user-demo" class="text-left bg-slate-950 hover:bg-slate-800 border border-white/10 rounded-xl p-2.5 transition cursor-pointer">
-                        <span class="block text-xs font-bold text-white">User Biasa</span>
-                        <span class="block text-[11px] text-slate-400 truncate">budi@flipplay.test</span>
-                    </button>
-                    <button type="button" id="fill-creator-demo" class="text-left bg-slate-950 hover:bg-slate-800 border border-orange-500/30 rounded-xl p-2.5 transition cursor-pointer">
-                        <span class="block text-xs font-bold text-orange-400">Creator Studio</span>
-                        <span class="block text-[11px] text-slate-400 truncate">creator@flipplay.test</span>
-                    </button>
-                </div>
-            </div>
+      <button class="primary" type="submit" id="login-submit-btn">
+        <span>Masuk</span>
+      </button>
 
-            <p class="text-center text-xs text-slate-400 mt-6">
-                Belum punya akun?
-                <a href="register.html" class="text-orange-400 hover:text-orange-300 font-semibold">Daftar di sini</a>
-            </p>
-        </div>
-    </main>
+      <div class="or">OR</div>
 
-    <script src="config.js"></script>
-    <script src="api.js"></script>
-    <script>
-        const statusBanner = document.getElementById('status-banner');
-        const loginForm = document.getElementById('login-form');
-        const submitBtn = document.getElementById('login-submit-btn');
+      <div class="social">
+        <div id="google-btn-render" class="google-btn-wrap hidden"></div>
+        <button type="button" id="google-auth-btn" class="google-btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.8 9.1-9.2 0-.6-.1-1.1-.2-1.6H12z"/>
+            <path fill="#34A853" d="M2.5 12c0 5.2 4.3 9.5 9.5 9.5 2.8 0 5.2-.9 6.9-2.5l-3.3-2.6c-.9.6-2.1 1-3.6 1-2.8 0-5.1-1.9-6-4.4l-3.4 2.6z" opacity="0"/>
+            <path fill="#FBBC05" d="M6 12c0-.7.1-1.3.3-1.9L3.1 7.6C2.4 8.9 2 10.4 2 12s.4 3.1 1.1 4.4l3.2-2.5C6.1 13.3 6 12.7 6 12z"/>
+            <path fill="#34A853" d="M12 21.5c2.6 0 4.8-.9 6.4-2.3l-3.1-2.4c-.9.6-2 1-3.3 1-2.5 0-4.7-1.7-5.5-4l-3.2 2.5c1.6 3.1 4.9 5.2 8.7 5.2z"/>
+            <path fill="#4285F4" d="M21.1 12.3c0-.7-.1-1.4-.2-2.1H12v4h5.1c-.2 1.2-.9 2.2-1.9 2.9l3.1 2.4c1.8-1.7 2.8-4.2 2.8-7.2z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+      </div>
 
-        function showBanner(message, type = 'error') {
-            statusBanner.textContent = message;
-            statusBanner.classList.remove('hidden', 'bg-red-500/10', 'border-red-500/30', 'text-red-300', 'bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-300', 'bg-amber-500/10', 'border-amber-500/30', 'text-amber-300');
-            if (type === 'success') {
-                statusBanner.classList.add('bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-300');
-            } else if (type === 'warning') {
-                statusBanner.classList.add('bg-amber-500/10', 'border-amber-500/30', 'text-amber-300');
-            } else {
-                statusBanner.classList.add('bg-red-500/10', 'border-red-500/30', 'text-red-300');
-            }
-        }
+      <p class="signup-note">
+        Belum punya akun? <a href="register.html">Daftar di sini</a>
+      </p>
+    </form>
+  </main>
+</div>
 
-        const params = new URLSearchParams(window.location.search);
-        if (params.get('expired') === '1') {
-            showBanner('Sesi kamu telah berakhir atau token tidak valid. Silakan login kembali.', 'warning');
-        } else if (params.get('reason') === 'creator_only') {
-            showBanner('Akses ditolak: Halaman Creator Studio hanya untuk pengguna dengan role creator.', 'error');
-        } else if (params.get('reason') === 'auth_required') {
-            showBanner('Silakan login terlebih dahulu untuk mengakses halaman tersebut.', 'warning');
-        } else if (params.get('registered') === '1') {
-            showBanner('Registrasi berhasil! Silakan masuk dengan akun baru kamu.', 'success');
-        } else if (params.get('logged_out') === '1') {
-            showBanner('Kamu berhasil keluar dari aplikasi.', 'success');
-        }
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script>
+  const statusBanner = document.getElementById('status-banner');
+  const loginForm = document.getElementById('login-form');
+  const submitBtn = document.getElementById('login-submit-btn');
+  const googleFallbackBtn = document.getElementById('google-auth-btn');
+  const googleBtnRender = document.getElementById('google-btn-render');
+  const googleClientId = (window.FLIPPLAY_CONFIG && window.FLIPPLAY_CONFIG.GOOGLE_CLIENT_ID)
+    ? window.FLIPPLAY_CONFIG.GOOGLE_CLIENT_ID.trim()
+    : '';
 
-        document.getElementById('fill-user-demo').addEventListener('click', () => {
-            document.getElementById('email').value = 'budi@flipplay.test';
-            document.getElementById('password').value = 'password123';
-        });
+  function showBanner(message, type = 'error') {
+    statusBanner.textContent = message;
+    statusBanner.className = `banner show ${type}`;
+  }
 
-        document.getElementById('fill-creator-demo').addEventListener('click', () => {
-            document.getElementById('email').value = 'creator@flipplay.test';
-            document.getElementById('password').value = 'password123';
-        });
+  function hideBanner() {
+    statusBanner.className = 'banner';
+    statusBanner.textContent = '';
+  }
 
-        loginForm.addEventListener('submit', async (event) => {
-            event.preventDefault();
-            clearFieldErrors(loginForm);
-            statusBanner.classList.add('hidden');
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('expired') === '1') {
+    showBanner('Sesi kamu telah berakhir atau token tidak valid. Silakan login kembali.', 'warning');
+  } else if (params.get('reason') === 'creator_only') {
+    showBanner('Akses ditolak: Halaman Creator Studio hanya untuk pengguna dengan role creator.', 'error');
+  } else if (params.get('reason') === 'auth_required') {
+    showBanner('Silakan login terlebih dahulu untuk mengakses halaman tersebut.', 'warning');
+  } else if (params.get('registered') === '1') {
+    showBanner('Registrasi berhasil! Silakan masuk dengan akun baru kamu.', 'success');
+  } else if (params.get('logged_out') === '1') {
+    showBanner('Kamu berhasil keluar dari aplikasi.', 'success');
+  }
 
-            const email = document.getElementById('email').value.trim();
-            const password = document.getElementById('password').value;
+  async function handleGoogleCredential(googleResponse) {
+    clearFieldErrors(loginForm);
+    hideBanner();
 
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs"></i><span>Memproses...</span>';
+    if (!googleResponse?.credential) {
+      showBanner('Token login Google tidak ditemukan. Silakan coba lagi.', 'error');
+      return;
+    }
 
-            try {
-                const response = await fetch(`${API_BASE_URL}/auth/login`, {
-                    method: 'POST',
-                    headers: {
-                        Accept: 'application/json',
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ email, password }),
-                });
+    submitBtn.disabled = true;
+    googleFallbackBtn.disabled = true;
 
-                const result = await response.json().catch(() => null);
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/google`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ credential: googleResponse.credential }),
+      });
 
-                if (response.status === 422 && result?.errors) {
-                    showFieldErrors(loginForm, result.errors);
-                    return;
-                }
+      const result = await response.json().catch(() => null);
 
-                if (!response.ok) {
-                    showBanner(result?.message || 'Email atau password salah.', 'error');
-                    return;
-                }
+      if (!response.ok) {
+        showBanner(result?.message || 'Login dengan Google gagal.', 'error');
+        return;
+      }
 
-                saveAuthSession(result.token, result.user);
+      saveAuthSession(result.token, result.user);
 
-                if (result.user?.role === 'creator') {
-                    window.location.href = 'creator-studio.html';
-                } else {
-                    window.location.href = 'index.html';
-                }
-            } catch (error) {
-                showBanner('Gagal terhubung ke server API. Pastikan backend Laravel sudah berjalan.', 'error');
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = '<span>Masuk</span>';
-            }
-        });
-    </script>
+      if (result.user?.role === 'creator') {
+        window.location.href = 'creator-studio.html';
+      } else {
+        window.location.href = 'index.html';
+      }
+    } catch {
+      showBanner('Gagal terhubung ke server API. Pastikan backend Laravel sudah berjalan.', 'error');
+    } finally {
+      submitBtn.disabled = false;
+      googleFallbackBtn.disabled = false;
+    }
+  }
+
+  function initGoogleAuth() {
+    if (!googleClientId || !window.google?.accounts?.id) return false;
+
+    window.google.accounts.id.initialize({
+      client_id: googleClientId,
+      callback: handleGoogleCredential,
+    });
+
+    googleFallbackBtn.classList.add('hidden');
+    googleBtnRender.classList.remove('hidden');
+
+    const btnWidth = Math.min(380, Math.max(240, loginForm.offsetWidth || 380));
+    window.google.accounts.id.renderButton(googleBtnRender, {
+      theme: 'filled_black',
+      size: 'large',
+      shape: 'pill',
+      text: 'continue_with',
+      width: btnWidth,
+      logo_alignment: 'left',
+    });
+
+    return true;
+  }
+
+  googleFallbackBtn.addEventListener('click', () => {
+    if (!googleClientId) {
+      showBanner('Google Client ID belum diisi di config.js dan Railway Variables.', 'warning');
+      return;
+    }
+    if (!initGoogleAuth()) {
+      showBanner('Layanan Google Sign-In sedang dimuat. Silakan coba lagi sebentar.', 'warning');
+    }
+  });
+
+  if (googleClientId) {
+    let attempts = 0;
+    const pollGoogle = setInterval(() => {
+      attempts += 1;
+      if (initGoogleAuth() || attempts >= 25) {
+        clearInterval(pollGoogle);
+      }
+    }, 200);
+  }
+
+  loginForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearFieldErrors(loginForm);
+    hideBanner();
+
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Memproses...</span>';
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/login`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const result = await response.json().catch(() => null);
+
+      if (response.status === 422 && result?.errors) {
+        showFieldErrors(loginForm, result.errors);
+        return;
+      }
+
+      if (!response.ok) {
+        showBanner(result?.message || 'Email atau password salah.', 'error');
+        return;
+      }
+
+      saveAuthSession(result.token, result.user);
+
+      if (result.user?.role === 'creator') {
+        window.location.href = 'creator-studio.html';
+      } else {
+        window.location.href = 'index.html';
+      }
+    } catch {
+      showBanner('Gagal terhubung ke server API. Pastikan backend Laravel sudah berjalan.', 'error');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '<span>Masuk</span>';
+    }
+  });
+</script>
 </body>
 </html>

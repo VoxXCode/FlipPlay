@@ -50,8 +50,12 @@ function renderNavigationAuth() {
     }
 }
 
-document.getElementById('btn-nav-logout')?.addEventListener('click', logoutUser);
-document.getElementById('mobile-btn-logout')?.addEventListener('click', logoutUser);
+document.getElementById('btn-nav-logout')?.addEventListener('click', () => {
+    if (typeof logoutUser === 'function') logoutUser();
+});
+document.getElementById('mobile-btn-logout')?.addEventListener('click', () => {
+    if (typeof logoutUser === 'function') logoutUser();
+});
 
 function normalizeApiMedia(item) {
     const cover = item.file_url || item.image || DEFAULT_COVER_IMAGE;
@@ -119,10 +123,23 @@ async function loadAppData(forceRefresh = false) {
 const menuBtn = document.getElementById('menu-btn');
 const mobileMenu = document.getElementById('mobile-menu');
 if (menuBtn && mobileMenu) {
-    menuBtn.addEventListener('click', () => {
-        const open = mobileMenu.classList.toggle('hidden') === false;
+    const setMobileMenu = (open) => {
+        mobileMenu.classList.toggle('hidden', !open);
         mobileMenu.classList.toggle('flex', open);
-        menuBtn.setAttribute('aria-expanded', open);
+        menuBtn.setAttribute('aria-expanded', String(open));
+        const icon = menuBtn.querySelector('i');
+        if (icon) {
+            icon.classList.toggle('fa-bars', !open);
+            icon.classList.toggle('fa-xmark', open);
+        }
+    };
+
+    menuBtn.addEventListener('click', () => {
+        setMobileMenu(mobileMenu.classList.contains('hidden'));
+    });
+
+    mobileMenu.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => setMobileMenu(false));
     });
 }
 
@@ -142,13 +159,13 @@ function renderLoadingSkeleton(count = 5) {
 
 function renderErrorMessage(message, retryFnName = 'reloadAllSections') {
     return `
-        <div class="col-span-full py-10 px-6 bg-slate-900/80 border border-red-500/30 rounded-2xl text-center max-w-xl mx-auto shadow-2xl">
-            <div class="w-12 h-12 bg-red-500/10 text-red-400 border border-red-500/20 rounded-full flex items-center justify-center mx-auto mb-3 text-xl">
+        <div class="col-span-full w-full min-h-[260px] p-8 md:p-10 bg-slate-900 border border-white/5 rounded-2xl flex flex-col items-center justify-center text-center shadow-xl">
+            <div class="w-12 h-12 bg-red-500/10 text-red-400 border border-red-500/20 rounded-full flex items-center justify-center mb-3 text-xl">
                 <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
             <h3 class="text-base font-bold text-white mb-2">Pengambilan Data Gagal</h3>
-            <p class="text-xs text-slate-400 mb-5 leading-relaxed">${escapeHtml(message)}</p>
-            <button type="button" onclick="${retryFnName}()" class="bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition inline-flex items-center gap-2 shadow-lg shadow-orange-600/20 cursor-pointer">
+            <p class="text-xs text-slate-400 mb-5 max-w-md leading-relaxed">${escapeHtml(message)}</p>
+            <button type="button" onclick="${retryFnName}()" class="bg-[#ff7a40] hover:bg-[#ff8e5c] text-white text-xs font-bold px-5 py-2.5 rounded-full transition inline-flex items-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-rotate-right"></i>
                 <span>Coba Lagi</span>
             </button>
@@ -350,8 +367,8 @@ function renderBannerError(message) {
                 <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
             <h3 class="text-base font-bold text-white mb-2">Gagal Memuat Featured Banner</h3>
-            <p class="text-xs text-slate-400 mb-4 max-w-md">${escapeHtml(message)}</p>
-            <button type="button" onclick="reloadAllSections()" class="bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition flex items-center gap-2 cursor-pointer shadow">
+            <p class="text-xs text-slate-400 mb-5 max-w-md leading-relaxed">${escapeHtml(message)}</p>
+            <button type="button" onclick="reloadAllSections()" class="bg-[#ff7a40] hover:bg-[#ff8e5c] text-white text-xs font-bold px-5 py-2.5 rounded-full transition inline-flex items-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-rotate-right"></i>
                 <span>Coba Lagi</span>
             </button>
@@ -1217,9 +1234,48 @@ async function openWatchlistModal() {
 document.getElementById('btn-open-watchlist')?.addEventListener('click', openWatchlistModal);
 document.getElementById('mobile-btn-watchlist')?.addEventListener('click', openWatchlistModal);
 
+const announcementsData = [
+    {
+        title: 'Website akan melakukan update besar besaran',
+        date: '16 November 2025',
+        url: '#',
+    },
+    {
+        title: 'Pengumuman Rekrutmen Pengembangan Aplikasi',
+        date: '03 August 2025',
+        url: '#',
+    },
+];
+
+function renderAnnouncementsSkeleton(count = 2) {
+    return Array.from({ length: count }).map(() => `
+        <div class="flex flex-col gap-2.5 bg-slate-900 p-4 rounded-xl border border-white/5 animate-pulse">
+            <div class="h-4 bg-slate-800/80 rounded-md w-5/6"></div>
+            <div class="h-3 bg-slate-800/80 rounded-md w-1/3"></div>
+        </div>
+    `).join('');
+}
+
+function renderAnnouncements() {
+    const container = document.getElementById('announcements-list');
+    if (!container) return;
+
+    container.innerHTML = announcementsData.map((item) => `
+        <a href="${escapeHtml(item.url)}" class="flex items-center gap-4 bg-slate-900 hover:bg-slate-800 p-4 rounded-xl border border-white/5 transition group shadow-md">
+            <div class="flex flex-col">
+                <h4 class="text-white text-sm font-bold mb-1.5 group-hover:text-orange-400 transition leading-snug line-clamp-2">${escapeHtml(item.title)}</h4>
+                <span class="text-[11px] text-slate-500 font-medium">${escapeHtml(item.date)}</span>
+            </div>
+        </a>
+    `).join('');
+}
+
 async function reloadAllSections() {
+    const announcementsEl = document.getElementById('announcements-list');
+    if (announcementsEl) announcementsEl.innerHTML = renderAnnouncementsSkeleton(2);
     await loadAppData(true);
     fetchFeaturedBanner();
+    renderAnnouncements();
     fetchUpdateTerbaruData(currentUpdateCategory);
     fetchJikanData(currentCategory, 1, false);
     initDiscoverySection();
@@ -1227,8 +1283,11 @@ async function reloadAllSections() {
 
 document.addEventListener('DOMContentLoaded', async () => {
     renderNavigationAuth();
+    const announcementsEl = document.getElementById('announcements-list');
+    if (announcementsEl) announcementsEl.innerHTML = renderAnnouncementsSkeleton(2);
     await loadAppData();
     fetchFeaturedBanner();
+    renderAnnouncements();
     fetchUpdateTerbaruData('anime');
     fetchJikanData('anime', 1, false);
     initDiscoverySection();

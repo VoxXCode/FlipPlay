@@ -22,24 +22,27 @@
 </head>
 <body class="bg-slate-950 text-slate-300 antialiased min-h-screen flex flex-col">
 
-    <header class="sticky top-0 z-40 bg-slate-950 border-b border-white/10 shadow-lg">
-        <nav class="max-w-[90rem] mx-auto flex items-center justify-between px-6 py-4">
-            <div class="flex items-center gap-4">
-                <a href="index.html" class="text-2xl font-extrabold text-white">
-                    Flip<span class="text-orange-500">Play</span>
+    <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-white/[0.08]">
+        <nav class="max-w-[90rem] mx-auto h-[72px] flex items-center justify-between gap-4 px-6">
+            <div class="flex items-center gap-3 min-w-0">
+                <a href="index.html" class="text-[22px] font-extrabold tracking-tight text-white shrink-0">
+                    Flip<span class="text-[#ff7a40]">Play</span>
                 </a>
-                <span class="bg-orange-600/20 text-orange-400 border border-orange-500/30 text-xs font-bold px-2.5 py-1 rounded-full">
+                <span class="hidden sm:inline-flex items-center gap-1.5 bg-[#ff7a40]/15 text-[#ff7a40] border border-[#ff7a40]/30 text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap">
+                    <i class="fa-solid fa-clapperboard text-[10px]"></i>
                     Creator Studio
                 </span>
             </div>
 
-            <div class="flex items-center gap-3">
-                <span id="creator-name-badge" class="hidden sm:inline-block text-xs text-slate-400"></span>
-                <a href="index.html" class="bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition">
-                    <i class="fa-solid fa-house mr-1.5"></i>Beranda
+            <div class="flex items-center gap-2 shrink-0">
+                <span id="creator-name-badge" class="hidden md:inline-flex items-center h-9 px-3 rounded-full bg-slate-900 border border-white/10 text-xs font-medium text-slate-300 max-w-[180px] truncate"></span>
+                <a href="index.html" class="h-9 inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 border border-white/10 text-slate-200 hover:text-white text-xs font-semibold px-3.5 rounded-full transition whitespace-nowrap">
+                    <i class="fa-solid fa-house text-[11px]"></i>
+                    <span>Beranda</span>
                 </a>
-                <button id="btn-logout" type="button" class="bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/30 text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition cursor-pointer">
-                    <i class="fa-solid fa-right-from-bracket mr-1.5"></i>Keluar
+                <button id="btn-logout" type="button" class="h-9 inline-flex items-center gap-1.5 bg-red-500/10 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/25 text-xs font-semibold px-3.5 rounded-full transition cursor-pointer whitespace-nowrap">
+                    <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
+                    <span>Keluar</span>
                 </button>
             </div>
         </nav>

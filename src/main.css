@@ -13,6 +13,23 @@
   --color-surface: #f0fdf4;
   --color-text-main: #022c22;
 
-  --color-dark: #04130d;
-  --color-card: #0a1f16;
+  --color-dark: #101010;
+  --color-card: #141414;
+
+  --color-slate-950: #0c0c0c;
+  --color-slate-900: #141414;
+  --color-slate-800: #222222;
+  --color-slate-700: #303030;
+  --color-slate-600: #595959;
+  --color-slate-500: #8a8a8a;
+  --color-slate-400: #a8a8a8;
+  --color-slate-300: #d4d4d4;
+  --color-slate-200: #e5e5e5;
+  --color-slate-100: #f5f5f5;
+  --color-slate-50: #fafafa;
+
+  --color-orange-600: #ff7a40;
+  --color-orange-500: #ff8e5c;
+  --color-orange-400: #ff9b6e;
+  --color-orange-300: #ffb491;
 }

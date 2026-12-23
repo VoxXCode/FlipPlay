@@ -6,6 +6,7 @@ use App\Models\Media;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -290,5 +291,99 @@ class FlipPlayApiTest extends TestCase
             ->deleteJson("/api/users/{$user->id}/collection/{$existingMedia->id}")
             ->assertStatus(200)
             ->assertJsonPath('message', 'Media berhasil dihapus dari koleksi');
+    }
+
+    public function test_google_auth_creates_user_with_default_role_and_returns_jwt(): void
+    {
+        config(['services.google.client_id' => 'test-client-id.apps.googleusercontent.com']);
+
+        Http::fake([
+            'https://oauth2.googleapis.com/tokeninfo*' => Http::response([
+                'sub' => 'google-sub-12345',
+                'email' => 'googleuser@flipplay.test',
+                'email_verified' => 'true',
+                'name' => 'Google User',
+                'iss' => 'https://accounts.google.com',
+                'aud' => 'test-client-id.apps.googleusercontent.com',
+                'exp' => (string) (time() + 3600),
+            ], 200),
+        ]);
+
+        $response = $this->postJson('/api/auth/google', [
+            'credential' => 'valid-google-id-token',
+        ]);
+
+        $response->assertStatus(200)
+            ->assertJsonPath('message', 'Login successfully')
+            ->assertJsonPath('user.email', 'googleuser@flipplay.test')
+            ->assertJsonPath('user.role', 'user')
+            ->assertJsonStructure(['message', 'user', 'token']);
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'googleuser@flipplay.test',
+            'google_id' => 'google-sub-12345',
+            'role' => 'user',
+        ]);
+    }
+
+    public function test_google_auth_links_existing_creator_and_preserves_role(): void
+    {
+        config(['services.google.client_id' => 'test-client-id.apps.googleusercontent.com']);
+
+        Http::fake([
+            'https://oauth2.googleapis.com/tokeninfo*' => Http::response([
+                'sub' => 'google-creator-999',
+                'email' => 'creator@flipplay.test',
+                'email_verified' => 'true',
+                'name' => 'FlipPlay Creator',
+                'iss' => 'accounts.google.com',
+                'aud' => 'test-client-id.apps.googleusercontent.com',
+                'exp' => (string) (time() + 3600),
+            ], 200),
+        ]);
+
+        $response = $this->postJson('/api/auth/google', [
+            'credential' => 'valid-creator-token',
+        ]);
+
+        $response->assertStatus(200)
+            ->assertJsonPath('user.role', 'creator');
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'creator@flipplay.test',
+            'google_id' => 'google-creator-999',
+            'role' => 'creator',
+        ]);
+    }
+
+    public function test_google_auth_rejects_invalid_token_and_wrong_audience(): void
+    {
+        config(['services.google.client_id' => 'test-client-id.apps.googleusercontent.com']);
+
+        Http::fake([
+            'https://oauth2.googleapis.com/tokeninfo*' => Http::response([
+                'sub' => 'google-sub-bad',
+                'email' => 'attacker@flipplay.test',
+                'email_verified' => 'true',
+                'iss' => 'https://accounts.google.com',
+                'aud' => 'other-app.apps.googleusercontent.com',
+                'exp' => (string) (time() + 3600),
+            ], 200),
+        ]);
+
+        $this->postJson('/api/auth/google', ['credential' => 'wrong-aud-token'])
+            ->assertStatus(401);
+
+        $this->postJson('/api/auth/google', [])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['credential']);
+    }
+
+    public function test_google_auth_returns_503_when_client_id_not_configured(): void
+    {
+        config(['services.google.client_id' => null]);
+
+        $this->postJson('/api/auth/google', ['credential' => 'any-token'])
+            ->assertStatus(503);
     }
 }
