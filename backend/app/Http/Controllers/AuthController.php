@@ -112,10 +112,12 @@ class AuthController extends Controller
         }
 
         $token = auth('api')->login($user);
+        $userData = $user->toArray();
+        $userData['avatar'] = $payload['picture'] ?? null;
 
         return response()->json([
             'message' => 'Login successfully',
-            'user' => $user,
+            'user' => $userData,
             'token' => $token,
         ], 200);
     }

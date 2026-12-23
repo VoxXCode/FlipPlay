@@ -3,6 +3,13 @@ const DEFAULT_COVER_IMAGE = 'https://s4.anilist.co/file/anilistcdn/media/anime/c
 let appData = null;
 let apiLoadError = null;
 
+function getInitials(name) {
+    if (!name) return 'U';
+    const parts = String(name).trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
 function renderNavigationAuth() {
     const token = getToken();
     const role = getUserRole();
@@ -11,7 +18,11 @@ function renderNavigationAuth() {
     const guestEl = document.getElementById('nav-auth-guest');
     const userEl = document.getElementById('nav-auth-user');
     const studioMenuEl = document.getElementById('creator-studio-menu');
-    const userBadgeEl = document.getElementById('nav-user-badge');
+    const avatarImgEl = document.getElementById('nav-avatar-img');
+    const avatarInitialsEl = document.getElementById('nav-avatar-initials');
+    const dropdownNameEl = document.getElementById('nav-dropdown-name');
+    const dropdownEmailEl = document.getElementById('nav-dropdown-email');
+    const dropdownRoleEl = document.getElementById('nav-dropdown-role');
 
     const mobileGuestEl = document.getElementById('mobile-auth-guest');
     const mobileUserEl = document.getElementById('mobile-auth-user');
@@ -26,15 +37,35 @@ function renderNavigationAuth() {
         mobileUserEl?.classList.remove('hidden');
         mobileUserEl?.classList.add('flex');
 
-        if (userBadgeEl) {
-            userBadgeEl.textContent = `${user?.name || 'Pengguna'} (${role || 'user'})`;
+        const displayName = user?.name || 'Pengguna';
+        if (dropdownNameEl) dropdownNameEl.textContent = displayName;
+        if (dropdownEmailEl) dropdownEmailEl.textContent = user?.email || '';
+        if (dropdownRoleEl) dropdownRoleEl.textContent = role || 'user';
+
+        if (avatarImgEl && avatarInitialsEl) {
+            if (user?.avatar) {
+                avatarImgEl.src = user.avatar;
+                avatarImgEl.classList.remove('hidden');
+                avatarInitialsEl.classList.add('hidden');
+                avatarImgEl.onerror = () => {
+                    avatarImgEl.classList.add('hidden');
+                    avatarInitialsEl.textContent = getInitials(displayName);
+                    avatarInitialsEl.classList.remove('hidden');
+                };
+            } else {
+                avatarImgEl.classList.add('hidden');
+                avatarInitialsEl.textContent = getInitials(displayName);
+                avatarInitialsEl.classList.remove('hidden');
+            }
         }
 
         if (role === 'creator') {
             studioMenuEl?.classList.remove('hidden');
+            studioMenuEl?.classList.add('inline-flex');
             mobileStudioEl?.classList.remove('hidden');
         } else {
             studioMenuEl?.classList.add('hidden');
+            studioMenuEl?.classList.remove('inline-flex');
             mobileStudioEl?.classList.add('hidden');
         }
     } else {
@@ -42,6 +73,7 @@ function renderNavigationAuth() {
         userEl?.classList.add('hidden');
         userEl?.classList.remove('flex');
         studioMenuEl?.classList.add('hidden');
+        studioMenuEl?.classList.remove('inline-flex');
 
         mobileGuestEl?.classList.remove('hidden');
         mobileUserEl?.classList.add('hidden');
@@ -49,6 +81,32 @@ function renderNavigationAuth() {
         mobileStudioEl?.classList.add('hidden');
     }
 }
+
+const navAvatarBtn = document.getElementById('nav-avatar-btn');
+const navProfileDropdown = document.getElementById('nav-profile-dropdown');
+const navProfileWrapper = document.getElementById('nav-profile-wrapper');
+
+function toggleProfileDropdown(open) {
+    if (!navProfileDropdown || !navAvatarBtn) return;
+    const shouldOpen = typeof open === 'boolean' ? open : navProfileDropdown.classList.contains('hidden');
+    navProfileDropdown.classList.toggle('hidden', !shouldOpen);
+    navAvatarBtn.setAttribute('aria-expanded', String(shouldOpen));
+}
+
+navAvatarBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleProfileDropdown();
+});
+
+document.addEventListener('click', (e) => {
+    if (navProfileWrapper && !navProfileWrapper.contains(e.target)) {
+        toggleProfileDropdown(false);
+    }
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') toggleProfileDropdown(false);
+});
 
 document.getElementById('btn-nav-logout')?.addEventListener('click', () => {
     if (typeof logoutUser === 'function') logoutUser();

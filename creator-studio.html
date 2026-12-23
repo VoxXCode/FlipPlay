@@ -35,15 +35,27 @@
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-                <span id="creator-name-badge" class="hidden md:inline-flex items-center h-9 px-3 rounded-full bg-slate-900 border border-white/10 text-xs font-medium text-slate-300 max-w-[180px] truncate"></span>
                 <a href="index.html" class="h-9 inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 border border-white/10 text-slate-200 hover:text-white text-xs font-semibold px-3.5 rounded-full transition whitespace-nowrap">
                     <i class="fa-solid fa-house text-[11px]"></i>
                     <span>Beranda</span>
                 </a>
-                <button id="btn-logout" type="button" class="h-9 inline-flex items-center gap-1.5 bg-red-500/10 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/25 text-xs font-semibold px-3.5 rounded-full transition cursor-pointer whitespace-nowrap">
-                    <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
-                    <span>Keluar</span>
-                </button>
+                <div class="relative" id="studio-profile-wrapper">
+                    <button id="studio-avatar-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Menu akun" class="w-9 h-9 rounded-full overflow-hidden border border-white/15 hover:border-[#ff7a40] bg-slate-800 flex items-center justify-center text-xs font-bold text-white transition cursor-pointer shrink-0">
+                        <img id="studio-avatar-img" src="" alt="Foto profil" class="hidden w-full h-full object-cover" referrerpolicy="no-referrer">
+                        <span id="studio-avatar-initials">C</span>
+                    </button>
+                    <div id="studio-profile-dropdown" role="menu" class="hidden absolute right-0 top-full mt-2 w-60 bg-slate-900 border border-white/10 rounded-2xl p-2 shadow-2xl z-50">
+                        <div class="px-3 py-2.5 border-b border-white/[0.08] mb-1.5">
+                            <p id="studio-dropdown-name" class="text-sm font-bold text-white truncate"></p>
+                            <p id="studio-dropdown-email" class="text-[11px] text-slate-400 truncate mt-0.5"></p>
+                            <span id="studio-dropdown-role" class="inline-block mt-2 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#ff7a40]/15 text-[#ff7a40] border border-[#ff7a40]/30"></span>
+                        </div>
+                        <button id="btn-logout" type="button" role="menuitem" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-red-400 hover:bg-red-500/15 hover:text-red-300 transition cursor-pointer text-left">
+                            <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
+                            <span>Keluar</span>
+                        </button>
+                    </div>
+                </div>
             </div>
         </nav>
     </header>
@@ -220,6 +232,39 @@
         });
 
         document.getElementById('btn-logout').addEventListener('click', logoutUser);
+
+        const studioAvatarBtn = document.getElementById('studio-avatar-btn');
+        const studioProfileDropdown = document.getElementById('studio-profile-dropdown');
+        const studioProfileWrapper = document.getElementById('studio-profile-wrapper');
+
+        function getStudioInitials(name) {
+            if (!name) return 'C';
+            const parts = String(name).trim().split(/\s+/).filter(Boolean);
+            if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+            return (parts[0][0] + parts[1][0]).toUpperCase();
+        }
+
+        function toggleStudioDropdown(open) {
+            if (!studioProfileDropdown || !studioAvatarBtn) return;
+            const shouldOpen = typeof open === 'boolean' ? open : studioProfileDropdown.classList.contains('hidden');
+            studioProfileDropdown.classList.toggle('hidden', !shouldOpen);
+            studioAvatarBtn.setAttribute('aria-expanded', String(shouldOpen));
+        }
+
+        studioAvatarBtn?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleStudioDropdown();
+        });
+
+        document.addEventListener('click', (e) => {
+            if (studioProfileWrapper && !studioProfileWrapper.contains(e.target)) {
+                toggleStudioDropdown(false);
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') toggleStudioDropdown(false);
+        });
 
         function renderStudioSkeleton() {
             listContainer.innerHTML = Array.from({ length: 4 }).map(() => `
@@ -455,8 +500,30 @@
                     window.location.replace('login.html?reason=creator_only');
                     return;
                 }
-                const badge = document.getElementById('creator-name-badge');
-                if (badge) badge.textContent = `${me.user.name} (${me.user.role})`;
+                const storedUser = getUserData() || {};
+                const displayName = me.user.name || storedUser.name || 'Creator';
+                const nameEl = document.getElementById('studio-dropdown-name');
+                const emailEl = document.getElementById('studio-dropdown-email');
+                const roleEl = document.getElementById('studio-dropdown-role');
+                const imgEl = document.getElementById('studio-avatar-img');
+                const initEl = document.getElementById('studio-avatar-initials');
+
+                if (nameEl) nameEl.textContent = displayName;
+                if (emailEl) emailEl.textContent = me.user.email || '';
+                if (roleEl) roleEl.textContent = me.user.role || 'creator';
+
+                if (storedUser.avatar && imgEl && initEl) {
+                    imgEl.src = storedUser.avatar;
+                    imgEl.classList.remove('hidden');
+                    initEl.classList.add('hidden');
+                    imgEl.onerror = () => {
+                        imgEl.classList.add('hidden');
+                        initEl.textContent = getStudioInitials(displayName);
+                        initEl.classList.remove('hidden');
+                    };
+                } else if (initEl) {
+                    initEl.textContent = getStudioInitials(displayName);
+                }
                 await loadStudioMedia(1);
             } catch {
             }
