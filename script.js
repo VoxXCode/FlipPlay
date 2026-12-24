@@ -739,7 +739,7 @@ function initDiscoverySection() {
             }
         } else {
             if (emptyState) emptyState.classList.add('hidden');
-            gridContainer.className = 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6 pb-6 min-h-[400px]';
+            gridContainer.className = 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6 pb-6 min-h-[400px]';
 
             const totalPages = Math.ceil(items.length / itemsPerPage) || 1;
             if (discoveryCurrentPage > totalPages) {
