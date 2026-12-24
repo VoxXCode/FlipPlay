@@ -23,6 +23,7 @@
     color: var(--text);
     min-height: 100vh;
     background: var(--bg);
+    overflow-x: clip;
   }
   .card {
     width: 100%;
@@ -255,21 +256,11 @@
   }
   .google-btn-wrap {
     width: 100%;
-    max-width: 100%;
     min-width: 0;
     min-height: 44px;
-    display: block;
-    text-align: center;
-  }
-  .google-btn-wrap > div {
-    max-width: 100% !important;
-    margin: 0 auto !important;
-  }
-  .google-btn-wrap iframe {
-    display: block !important;
-    max-width: 100% !important;
-    min-height: 40px !important;
-    margin: 0 auto !important;
+    display: flex;
+    justify-content: center;
+    align-items: center;
   }
   .google-btn-wrap.hidden { display: none; }
   .google-btn svg {
