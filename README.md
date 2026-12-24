@@ -82,6 +82,7 @@ Base URL: `http://127.0.0.1:8000/api`
 |---|---|---|---|---|
 | `POST` | `/api/auth/register` | Tidak | Public | Mendaftarkan akun baru (otomatis ber-role `user`) |
 | `POST` | `/api/auth/login` | Tidak | Public | Login dan mendapatkan token JWT |
+| `POST` | `/api/auth/google` | Tidak | Public | Login/register menggunakan Google ID Token dan mendapatkan JWT |
 | `GET` | `/api/auth/me` | Ya (Bearer) | `user`, `creator` | Mengambil profil pengguna yang sedang login |
 | `POST` | `/api/auth/logout` | Ya (Bearer) | `user`, `creator` | Menonaktifkan (*blacklist*) token JWT aktif |
 | `GET` | `/api/media` | Tidak | Public | Menampilkan daftar media (mendukung `?title=...` & pagination) |
@@ -128,15 +129,17 @@ Susunan layanan yang direkomendasikan (semuanya tersedia paket gratis):
    APP_URL=https://NAMA-BACKEND.up.railway.app
 
    DB_CONNECTION=mysql
-   DB_HOST=gateway01.ap-southeast-1.prod.aws.tidbcloud.com
-   DB_PORT=4000
-   DB_DATABASE=flipplay
-   DB_USERNAME=USERNAME_TIDB.root
-   DB_PASSWORD=PASSWORD_TIDB
+   DB_HOST=ISI_DENGAN_HOST_TIDB
+   DB_PORT=ISI_DENGAN_PORT_TIDB
+   DB_DATABASE=ISI_DENGAN_NAMEDATABASE_TIDB
+   DB_USERNAME=ISI_DENGAN_USERNAME_TIDB
+   DB_PASSWORD=ISI_DENGAN_PASSWORD_TIDB
    MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt
 
    JWT_SECRET=ISI_DENGAN_SECRET_BARU
    JWT_ALGO=HS256
+
+   GOOGLE_CLIENT_ID=ISI_DENGAN_GOOGLE_CLIENT_ID
 
    FILESYSTEM_DISK=public
    LOG_CHANNEL=stderr

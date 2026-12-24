@@ -1,8 +1,15 @@
 {
   "info": {
-    "name": "FlipPlay REST API (Modul 5)",
+    "name": "FlipPlay REST API (Modul 6)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    }
+  ],
   "item": [
     {
       "name": "1. Auth (JWT)",
@@ -19,7 +26,11 @@
               "mode": "raw",
               "raw": "{\n  \"name\": \"Andi Pratama\",\n  \"email\": \"andi@flipplay.test\",\n  \"password\": \"password123\"\n}"
             },
-            "url": { "raw": "http://127.0.0.1:8000/api/auth/register", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "auth", "register"] }
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register"]
+            }
           }
         },
         {
@@ -34,7 +45,11 @@
               "mode": "raw",
               "raw": "{\n  \"email\": \"budi@flipplay.test\",\n  \"password\": \"password123\"\n}"
             },
-            "url": { "raw": "http://127.0.0.1:8000/api/auth/login", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "auth", "login"] }
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            }
           }
         },
         {
@@ -49,7 +64,30 @@
               "mode": "raw",
               "raw": "{\n  \"email\": \"creator@flipplay.test\",\n  \"password\": \"password123\"\n}"
             },
-            "url": { "raw": "http://127.0.0.1:8000/api/auth/login", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "auth", "login"] }
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "POST Google Auth (ID Token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"credential\": \"GOOGLE_ID_TOKEN\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/google",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "google"]
+            }
           }
         },
         {
@@ -61,7 +99,11 @@
             },
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": { "raw": "http://127.0.0.1:8000/api/auth/me", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "auth", "me"] }
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "me"]
+            }
           }
         },
         {
@@ -73,7 +115,11 @@
             },
             "method": "POST",
             "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": { "raw": "http://127.0.0.1:8000/api/auth/logout", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "auth", "logout"] }
+            "url": {
+              "raw": "{{base_url}}/api/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "logout"]
+            }
           }
         }
       ]
@@ -86,7 +132,11 @@
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": { "raw": "http://127.0.0.1:8000/api/media", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "media"] }
+            "url": {
+              "raw": "{{base_url}}/api/media",
+              "host": ["{{base_url}}"],
+              "path": ["api", "media"]
+            }
           }
         },
         {
@@ -95,10 +145,8 @@
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
             "url": {
-              "raw": "http://127.0.0.1:8000/api/media?title=Frieren",
-              "protocol": "http",
-              "host": ["127", "0", "0", "1"],
-              "port": "8000",
+              "raw": "{{base_url}}/api/media?title=Frieren",
+              "host": ["{{base_url}}"],
               "path": ["api", "media"],
               "query": [{ "key": "title", "value": "Frieren" }]
             }
@@ -109,7 +157,11 @@
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": { "raw": "http://127.0.0.1:8000/api/media/1", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "media", "1"] }
+            "url": {
+              "raw": "{{base_url}}/api/media/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "media", "1"]
+            }
           }
         }
       ]
@@ -126,7 +178,11 @@
             },
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": { "raw": "http://127.0.0.1:8000/api/users/1/collection", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "users", "1", "collection"] }
+            "url": {
+              "raw": "{{base_url}}/api/users/1/collection",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "1", "collection"]
+            }
           }
         },
         {
@@ -145,7 +201,11 @@
               "mode": "raw",
               "raw": "{\n  \"media_id\": 2\n}"
             },
-            "url": { "raw": "http://127.0.0.1:8000/api/users/1/collection", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "users", "1", "collection"] }
+            "url": {
+              "raw": "{{base_url}}/api/users/1/collection",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "1", "collection"]
+            }
           }
         },
         {
@@ -157,7 +217,11 @@
             },
             "method": "DELETE",
             "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": { "raw": "http://127.0.0.1:8000/api/users/1/collection/1", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "users", "1", "collection", "1"] }
+            "url": {
+              "raw": "{{base_url}}/api/users/1/collection/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "1", "collection", "1"]
+            }
           }
         }
       ]
@@ -174,7 +238,11 @@
             },
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": { "raw": "http://127.0.0.1:8000/api/creator-studio/media", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "creator-studio", "media"] }
+            "url": {
+              "raw": "{{base_url}}/api/creator-studio/media",
+              "host": ["{{base_url}}"],
+              "path": ["api", "creator-studio", "media"]
+            }
           }
         },
         {
@@ -198,7 +266,11 @@
                 { "key": "file_path", "type": "file", "src": [] }
               ]
             },
-            "url": { "raw": "http://127.0.0.1:8000/api/creator-studio/media", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "creator-studio", "media"] }
+            "url": {
+              "raw": "{{base_url}}/api/creator-studio/media",
+              "host": ["{{base_url}}"],
+              "path": ["api", "creator-studio", "media"]
+            }
           }
         },
         {
@@ -218,7 +290,11 @@
                 { "key": "file_path", "type": "file", "src": [] }
               ]
             },
-            "url": { "raw": "http://127.0.0.1:8000/api/creator-studio/media/1", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "creator-studio", "media", "1"] }
+            "url": {
+              "raw": "{{base_url}}/api/creator-studio/media/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "creator-studio", "media", "1"]
+            }
           }
         },
         {
@@ -230,7 +306,11 @@
             },
             "method": "DELETE",
             "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": { "raw": "http://127.0.0.1:8000/api/creator-studio/media/4", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "creator-studio", "media", "4"] }
+            "url": {
+              "raw": "{{base_url}}/api/creator-studio/media/4",
+              "host": ["{{base_url}}"],
+              "path": ["api", "creator-studio", "media", "4"]
+            }
           }
         }
       ]
@@ -243,7 +323,11 @@
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": { "raw": "http://127.0.0.1:8000/api/auth/me", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "auth", "me"] }
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "me"]
+            }
           }
         },
         {
@@ -262,7 +346,11 @@
               "mode": "raw",
               "raw": "{\n  \"title\": \"Test User Forbidden\",\n  \"type\": \"TV\",\n  \"score\": 8.0,\n  \"year\": 2025\n}"
             },
-            "url": { "raw": "http://127.0.0.1:8000/api/creator-studio/media", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "creator-studio", "media"] }
+            "url": {
+              "raw": "{{base_url}}/api/creator-studio/media",
+              "host": ["{{base_url}}"],
+              "path": ["api", "creator-studio", "media"]
+            }
           }
         },
         {
@@ -281,7 +369,11 @@
               "mode": "raw",
               "raw": "{\n  \"title\": \"\",\n  \"score\": 15\n}"
             },
-            "url": { "raw": "http://127.0.0.1:8000/api/creator-studio/media", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "creator-studio", "media"] }
+            "url": {
+              "raw": "{{base_url}}/api/creator-studio/media",
+              "host": ["{{base_url}}"],
+              "path": ["api", "creator-studio", "media"]
+            }
           }
         }
       ]
