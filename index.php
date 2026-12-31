@@ -1,5 +1,10 @@
 <?php
 
+if (PHP_SAPI !== 'cli') {
+    readfile(__DIR__ . '/index.html');
+    exit;
+}
+
 spl_autoload_register(function (string $className): void {
     $prefix = 'App\\';
     $baseDir = __DIR__ . '/App/';

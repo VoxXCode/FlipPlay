@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\RecentlyViewedController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,6 +26,11 @@ Route::middleware('auth:api')->group(function () {
     Route::get('users/{user}/collection', [CollectionController::class, 'index']);
     Route::post('users/{user}/collection', [CollectionController::class, 'store']);
     Route::delete('users/{user}/collection/{media}', [CollectionController::class, 'destroy']);
+
+    Route::get('recently-viewed', [RecentlyViewedController::class, 'index']);
+    Route::post('recently-viewed', [RecentlyViewedController::class, 'store']);
+    Route::delete('recently-viewed', [RecentlyViewedController::class, 'destroyAll']);
+    Route::delete('recently-viewed/{recentlyViewed}', [RecentlyViewedController::class, 'destroy']);
 
     Route::middleware('role:creator')->group(function () {
         Route::apiResource('media', MediaController::class)->except(['index', 'show'])->parameters(['media' => 'media']);

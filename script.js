@@ -1213,6 +1213,10 @@ async function openMediaDetailModal(mediaId) {
                 addBtn.innerHTML = '<i class="fa-solid fa-bookmark mr-1.5"></i>Tambah ke Koleksi';
             }
         });
+
+        if (isLoggedIn) {
+            recordRecentlyViewed(item.id);
+        }
     } catch (error) {
         detailModalBody.innerHTML = `<div class="py-8 text-center text-xs text-red-400">${escapeHtml(error.message || 'Gagal memuat detail media.')}</div>`;
     }
@@ -1328,9 +1332,155 @@ function renderAnnouncements() {
     `).join('');
 }
 
+function formatVisitedAt(isoString) {
+    if (!isoString) return 'Baru saja';
+    const date = new Date(isoString);
+    if (Number.isNaN(date.getTime())) return 'Baru saja';
+    const diffSeconds = Math.floor((Date.now() - date.getTime()) / 1000);
+    if (diffSeconds < 60) return 'Baru saja';
+    const diffMinutes = Math.floor(diffSeconds / 60);
+    if (diffMinutes < 60) return `${diffMinutes} menit lalu`;
+    return date.toLocaleString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+    });
+}
+
+function createRecentlyViewedCardHtml(historyItem) {
+    if (!historyItem?.media) return '';
+    const item = normalizeApiMedia(historyItem.media);
+    const imageUrl = escapeHtml(item.image || DEFAULT_COVER_IMAGE);
+    const titleSafe = escapeHtml(item.title);
+    const scoreText = item.score ? Number(item.score).toFixed(1) : '8.0';
+    const typeText = escapeHtml(item.format || 'TV');
+    const visitedText = escapeHtml(formatVisitedAt(historyItem.visited_at));
+
+    return `
+        <article class="flex flex-col group cursor-pointer" data-media-id="${item.id}">
+            <div class="relative w-full aspect-[2/3] rounded-xl overflow-hidden border border-white/5 group-hover:border-orange-500/50 transition shadow-lg bg-slate-950">
+                <img src="${imageUrl}" alt="${titleSafe}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" onerror="this.onerror=null; this.src='${DEFAULT_COVER_IMAGE}'">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent opacity-90 group-hover:opacity-70 transition duration-500"></div>
+
+                <div class="absolute top-2 left-2 bg-black/60 text-white text-[10px] font-bold px-2 py-1 rounded-md backdrop-blur-sm flex items-center gap-1 border border-white/10">
+                    <i class="fa-solid fa-star text-orange-400"></i> ${scoreText}
+                    <span class="bg-orange-500/20 text-orange-400 px-1 rounded ml-1 text-[9px] font-medium">${typeText}</span>
+                </div>
+
+                <button type="button" data-delete-history-id="${historyItem.id}" aria-label="Hapus riwayat" title="Hapus dari riwayat" class="absolute top-2 right-2 z-10 w-7 h-7 rounded-full bg-black/75 hover:bg-red-600 text-slate-200 hover:text-white border border-white/15 flex items-center justify-center text-xs transition cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+
+                <div class="absolute bottom-4 left-3 right-3 text-center">
+                    <h3 class="text-sm font-bold text-white leading-tight group-hover:text-orange-400 transition drop-shadow-md line-clamp-2" title="${titleSafe}">
+                        ${titleSafe}
+                    </h3>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between bg-slate-900 border border-white/5 px-3 py-1.5 rounded-lg text-[11px] text-slate-300 mt-2.5">
+                <span class="truncate"><i class="fa-regular fa-clock text-[#ff7a40] mr-1"></i>${visitedText}</span>
+                <span class="text-slate-500 shrink-0 ml-2">${item.year}</span>
+            </div>
+        </article>
+    `;
+}
+
+async function deleteRecentlyViewedItem(historyId, btnEl) {
+    if (!historyId || !btnEl) return;
+    btnEl.disabled = true;
+    btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-[10px]"></i>';
+
+    try {
+        await apiFetch(`/recently-viewed/${historyId}`, { method: 'DELETE' });
+        await loadRecentlyViewed();
+    } catch {
+        btnEl.disabled = false;
+        btnEl.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+    }
+}
+
+async function loadRecentlyViewed() {
+    const sectionEl = document.getElementById('recently-viewed-section');
+    const gridEl = document.getElementById('recently-viewed-grid');
+    const clearBtn = document.getElementById('btn-clear-recently-viewed');
+    if (!sectionEl || !gridEl) return;
+
+    if (!getToken()) {
+        sectionEl.classList.add('hidden');
+        clearBtn?.classList.add('hidden');
+        gridEl.innerHTML = '';
+        return;
+    }
+
+    sectionEl.classList.remove('hidden');
+    gridEl.innerHTML = renderLoadingSkeleton(5);
+
+    try {
+        const result = await apiFetch('/recently-viewed');
+        const items = result.data || [];
+
+        if (items.length === 0) {
+            clearBtn?.classList.add('hidden');
+            gridEl.innerHTML = `
+                <div class="col-span-full py-10 px-6 bg-slate-900/70 border border-white/5 rounded-2xl text-center">
+                    <p class="text-sm font-medium text-slate-400">Belum ada riwayat kunjungan. Klik salah satu konten untuk mencatat riwayat secara otomatis.</p>
+                </div>
+            `;
+            return;
+        }
+
+        clearBtn?.classList.remove('hidden');
+        gridEl.innerHTML = items.map(createRecentlyViewedCardHtml).join('');
+
+        gridEl.querySelectorAll('[data-delete-history-id]').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const historyId = btn.getAttribute('data-delete-history-id');
+                deleteRecentlyViewedItem(historyId, btn);
+            });
+        });
+    } catch (error) {
+        clearBtn?.classList.add('hidden');
+        gridEl.innerHTML = renderErrorMessage(error.message || 'Gagal memuat riwayat kunjungan.', 'loadRecentlyViewed');
+    }
+}
+
+async function recordRecentlyViewed(mediaId) {
+    if (!getToken() || !mediaId) return;
+    try {
+        await apiFetch('/recently-viewed', {
+            method: 'POST',
+            body: JSON.stringify({ media_id: Number(mediaId) }),
+        });
+        await loadRecentlyViewed();
+    } catch {
+    }
+}
+
+document.getElementById('btn-clear-recently-viewed')?.addEventListener('click', async () => {
+    const clearBtn = document.getElementById('btn-clear-recently-viewed');
+    if (!clearBtn) return;
+    if (!confirm('Yakin ingin menghapus semua riwayat kunjungan?')) return;
+
+    clearBtn.disabled = true;
+    clearBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-[11px]"></i><span>Menghapus...</span>';
+
+    try {
+        await apiFetch('/recently-viewed', { method: 'DELETE' });
+        await loadRecentlyViewed();
+    } catch {
+    } finally {
+        clearBtn.disabled = false;
+        clearBtn.innerHTML = '<i class="fa-solid fa-trash-can text-[11px]"></i><span>Hapus Semua</span>';
+    }
+});
+
 async function reloadAllSections() {
     const announcementsEl = document.getElementById('announcements-list');
     if (announcementsEl) announcementsEl.innerHTML = renderAnnouncementsSkeleton(2);
+    loadRecentlyViewed();
     await loadAppData(true);
     fetchFeaturedBanner();
     renderAnnouncements();
@@ -1341,6 +1491,7 @@ async function reloadAllSections() {
 
 document.addEventListener('DOMContentLoaded', async () => {
     renderNavigationAuth();
+    loadRecentlyViewed();
     const announcementsEl = document.getElementById('announcements-list');
     if (announcementsEl) announcementsEl.innerHTML = renderAnnouncementsSkeleton(2);
     await loadAppData();

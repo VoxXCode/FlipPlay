@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Media;
+use App\Models\RecentlyViewed;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -26,6 +27,9 @@ class FlipPlayApiTest extends TestCase
             'email' => $email,
             'password' => $password,
         ]);
+
+        auth('api')->forgetUser();
+        auth('api')->unsetToken();
 
         return $response->json('token');
     }
@@ -385,5 +389,129 @@ class FlipPlayApiTest extends TestCase
 
         $this->postJson('/api/auth/google', ['credential' => 'any-token'])
             ->assertStatus(503);
+    }
+
+    public function test_unauthenticated_recently_viewed_returns_401(): void
+    {
+        $this->getJson('/api/recently-viewed')->assertStatus(401);
+        $this->postJson('/api/recently-viewed', ['media_id' => 1])->assertStatus(401);
+        $this->deleteJson('/api/recently-viewed')->assertStatus(401);
+        $this->deleteJson('/api/recently-viewed/1')->assertStatus(401);
+    }
+
+    public function test_recently_viewed_records_deduplicates_and_orders_latest_first(): void
+    {
+        $user = User::where('email', 'budi@flipplay.test')->first();
+        $token = $this->getTokenFor('budi@flipplay.test');
+        $otherUser = User::where('email', 'siti@flipplay.test')->first();
+        $mediaList = Media::take(2)->get();
+        $mediaA = $mediaList[0];
+        $mediaB = $mediaList[1];
+
+        $firstVisit = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->postJson('/api/recently-viewed', [
+                'media_id' => $mediaA->id,
+                'user_id' => $otherUser->id,
+                'visited_at' => '2000-01-01 00:00:00',
+            ]);
+
+        $firstVisit->assertStatus(201)
+            ->assertJsonPath('data.user_id', $user->id)
+            ->assertJsonPath('data.media_id', $mediaA->id);
+
+        $firstRecord = RecentlyViewed::where('user_id', $user->id)
+            ->where('media_id', $mediaA->id)
+            ->first();
+        $firstRecord->update(['visited_at' => now()->subMinutes(10)]);
+
+        $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->postJson('/api/recently-viewed', ['media_id' => $mediaB->id])
+            ->assertStatus(201);
+
+        $secondRecord = RecentlyViewed::where('user_id', $user->id)
+            ->where('media_id', $mediaB->id)
+            ->first();
+        $secondRecord->update(['visited_at' => now()->subMinutes(5)]);
+
+        $revisit = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->postJson('/api/recently-viewed', ['media_id' => $mediaA->id]);
+        $revisit->assertStatus(200);
+
+        $history = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->getJson('/api/recently-viewed');
+
+        $history->assertStatus(200)
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.media_id', $mediaA->id)
+            ->assertJsonPath('data.1.media_id', $mediaB->id);
+
+        $this->assertEquals(1, RecentlyViewed::where('user_id', $user->id)->where('media_id', $mediaA->id)->count());
+    }
+
+    public function test_recently_viewed_validation_failure_returns_422(): void
+    {
+        $token = $this->getTokenFor('budi@flipplay.test');
+
+        $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->postJson('/api/recently-viewed', [])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['media_id']);
+
+        $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->postJson('/api/recently-viewed', ['media_id' => 999999])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['media_id']);
+    }
+
+    public function test_user_can_only_view_and_delete_own_recently_viewed(): void
+    {
+        $budi = User::where('email', 'budi@flipplay.test')->first();
+        $budiToken = $this->getTokenFor('budi@flipplay.test');
+        $sitiToken = $this->getTokenFor('siti@flipplay.test');
+        $media = Media::take(2)->get();
+
+        $created = $this->withHeader('Authorization', 'Bearer ' . $budiToken)
+            ->postJson('/api/recently-viewed', ['media_id' => $media[0]->id])
+            ->assertStatus(201);
+
+        $budiHistoryId = $created->json('data.id');
+        auth('api')->forgetUser();
+        auth('api')->unsetToken();
+
+        $this->withHeader('Authorization', 'Bearer ' . $sitiToken)
+            ->postJson('/api/recently-viewed', ['media_id' => $media[1]->id])
+            ->assertStatus(201);
+
+        $this->withHeader('Authorization', 'Bearer ' . $sitiToken)
+            ->getJson('/api/recently-viewed')
+            ->assertStatus(200)
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.media_id', $media[1]->id);
+
+        $this->withHeader('Authorization', 'Bearer ' . $sitiToken)
+            ->deleteJson("/api/recently-viewed/{$budiHistoryId}")
+            ->assertStatus(403);
+
+        $this->assertDatabaseHas('recently_viewed', ['id' => $budiHistoryId]);
+
+        auth('api')->forgetUser();
+        auth('api')->unsetToken();
+
+        $this->withHeader('Authorization', 'Bearer ' . $budiToken)
+            ->deleteJson("/api/recently-viewed/{$budiHistoryId}")
+            ->assertStatus(200);
+
+        $this->assertDatabaseMissing('recently_viewed', ['id' => $budiHistoryId]);
+
+        $this->withHeader('Authorization', 'Bearer ' . $budiToken)
+            ->postJson('/api/recently-viewed', ['media_id' => $media[0]->id])
+            ->assertStatus(201);
+
+        $this->withHeader('Authorization', 'Bearer ' . $budiToken)
+            ->deleteJson('/api/recently-viewed')
+            ->assertStatus(200);
+
+        $this->assertEquals(0, RecentlyViewed::where('user_id', $budi->id)->count());
+        $this->assertEquals(1, RecentlyViewed::count());
     }
 }

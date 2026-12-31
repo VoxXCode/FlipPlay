@@ -41,8 +41,35 @@ Database seeder sudah menyediakan dua akun siap uji (password sama: `password123
 
 | Role | Email | Password | Hak Akses |
 |---|---|---|---|
-| **creator** | `creator@flipplay.test` | `password123` | Akses penuh katalog, koleksi, dan **Creator Studio** (Tambah/Edit/Hapus + Upload File) |
-| **user** | `budi@flipplay.test` | `password123` | Melihat katalog, mengelola koleksi pribadi (menu Creator Studio disembunyikan & diblokir) |
+| **creator** | `creator@flipplay.test` | `password123` | Akses penuh katalog, koleksi, dan **Dashboard Creator Studio** (Tambah/Edit/Hapus + Upload File) |
+| **user** | `budi@flipplay.test` | `password123` | Melihat katalog, mengelola koleksi pribadi (menu Dashboard disembunyikan & diblokir) |
+
+## Daftar Fitur & Cara Penggunaan
+
+1. **Katalog, Pencarian & Detail Konten (`index.html`)**
+   - Halaman utama memuat data dari API `GET /api/media` ke bagian **Banner Utama**, **Update Terbaru**, dan **Rekomendasi** (filter kategori **Anime** / **Manga**).
+   - Di bagian **Search Content**, pengguna dapat mencari judul, memfilter berdasarkan **Genre** (mode *Include* / *Exclude*), **Tipe**, **Tahun Rilis**, dan mengurutkan daftar dengan pagination.
+   - Klik salah satu kartu konten untuk membuka **Modal Detail** berisi informasi tipe, skor, tahun, genre, sinopsis, serta tautan ke gambar cover asli jika diunggah melalui Creator Studio.
+
+2. **Autentikasi JWT & Login Google (`register.html`, `login.html`)**
+   - Buka **Daftar** (`register.html`) untuk membuat akun baru dengan role default `user` (validasi server `422` tampil per field).
+   - Buka **Masuk** (`login.html`) menggunakan email & password atau tombol **Continue with Google** (`POST /api/auth/google`).
+   - Setelah berhasil masuk, aplikasi menyimpan token JWT (`token`), `userRole`, dan `userData` di `localStorage`. Foto profil/inisial akan tampil di pojok kanan navbar beserta menu dropdown berisi info akun dan tombol **Keluar** (`POST /api/auth/logout`).
+   - Jika token kedaluwarsa atau dihapus (`401 Unauthorized`), pengguna otomatis diarahkan kembali ke `login.html?expired=1`.
+
+3. **Koleksi Pribadi / Watchlist (`index.html`)**
+   - Setelah login, buka modal detail pada salah satu konten lalu klik **Tambah ke Koleksi** (`POST /api/users/{user}/collection`, mengembalikan `409` jika konten sudah ada di koleksi).
+   - Klik tombol **Koleksi** di navbar untuk melihat daftar koleksi pribadi (`GET /api/users/{user}/collection`) atau menghapus konten dari koleksi (`DELETE /api/users/{user}/collection/{media}`).
+
+4. **Riwayat Kunjungan / Recently Viewed (`index.html`)**
+   - Saat pengguna sudah login dan membuka modal detail salah satu media (`GET /api/media/{id}` berhasil dimuat), kunjungan otomatis dicatat ke `POST /api/recently-viewed` dengan timestamp dari server.
+   - Section **Terakhir Dilihat** tampil di bawah banner utama dengan urutan dari kunjungan terbaru ke terlama dan tanpa duplikasi (kunjungan ulang memindahkan konten ke posisi paling atas).
+   - Pengguna dapat menghapus satu item riwayat (`DELETE /api/recently-viewed/{id}`) lewat tombol `×` di kartu atau menghapus semua riwayat (`DELETE /api/recently-viewed`) lewat tombol **Hapus Semua**.
+
+5. **Dashboard Creator Studio (`creator-studio.html`)**
+   - Tombol **Dashboard** di sebelah kanan **Koleksi** hanya tampil jika pengguna login dengan role `creator`. Halaman ini dilindungi route guard di frontend dan middleware `role:creator` di backend (pengguna `user` akan dialihkan atau mendapat respon `403 Forbidden`).
+   - **Tambah Konten & Upload Cover**: Isi form (*Judul*, *Tipe*, *Tahun*, *Skor*, *Genre*, *Sinopsis*), pilih gambar cover (`JPG`, `PNG`, `WEBP`, maks `10 MB`) yang dikirim via `FormData` ke `POST /api/creator-studio/media`, lalu klik **Simpan Konten**. Konten baru langsung muncul di halaman utama dengan `file_url` dari API.
+   - **Edit & Hapus Konten**: Klik tombol **Edit** pada daftar konten untuk memperbarui data/cover (`POST` dengan `_method=PATCH`), atau klik **Hapus** disertai dialog konfirmasi (`DELETE`).
 
 ## Cara Instalasi & Menjalankan
 
@@ -65,7 +92,7 @@ Backend API akan berjalan di `http://127.0.0.1:8000`.
 
 ### 2. Frontend (HTML + JavaScript Murni)
 
-1. Salin `config.example.js` menjadi `config.js` (sudah tersedia) dan pastikan `API_BASE_URL` mengarah ke server backend (`http://127.0.0.1:8000/api`).
+1. Salin `config.example.js` menjadi `config.js` (sudah tersedia). Untuk pengujian lokal, pastikan `API_BASE_URL` di `config.js` mengarah ke `http://127.0.0.1:8000/api` (saat ini `config.js` default di repo mengarah ke server production Railway).
 2. Jalankan folder root `FlipPlay/` menggunakan salah satu cara berikut:
    - Ekstensi **Live Server** di VS Code pada `index.html` (misal `http://127.0.0.1:5500`), atau
    - Server lokal via terminal dari folder root `FlipPlay/`:
@@ -90,6 +117,10 @@ Base URL: `http://127.0.0.1:8000/api`
 | `GET` | `/api/users/{user}/collection` | Ya (Bearer) | `user`, `creator` | Menampilkan daftar koleksi media milik pengguna |
 | `POST` | `/api/users/{user}/collection` | Ya (Bearer) | `user`, `creator` | Menambahkan media ke koleksi pengguna (`409` jika duplikat) |
 | `DELETE` | `/api/users/{user}/collection/{media}` | Ya (Bearer) | `user`, `creator` | Menghapus media dari koleksi pengguna |
+| `GET` | `/api/recently-viewed` | Ya (Bearer) | `user`, `creator` | Menampilkan riwayat kunjungan pengguna aktif (terbaru ke terlama, tanpa duplikat) |
+| `POST` | `/api/recently-viewed` | Ya (Bearer) | `user`, `creator` | Mencatat/memperbarui kunjungan media dengan timestamp server otomatis |
+| `DELETE` | `/api/recently-viewed/{recentlyViewed}` | Ya (Bearer) | `user`, `creator` | Menghapus satu item riwayat kunjungan milik pengguna aktif (`403` jika milik akun lain) |
+| `DELETE` | `/api/recently-viewed` | Ya (Bearer) | `user`, `creator` | Menghapus seluruh riwayat kunjungan milik pengguna aktif |
 | `GET` | `/api/creator-studio/media` | Ya (Bearer) | `creator` | Daftar media pada area Creator Studio |
 | `POST` | `/api/creator-studio/media` | Ya (Bearer) | `creator` | Menambah media baru & upload cover (`multipart/form-data`) |
 | `PATCH` | `/api/creator-studio/media/{media}` | Ya (Bearer) | `creator` | Memperbarui data/cover media (`_method=PATCH` untuk `form-data`) |

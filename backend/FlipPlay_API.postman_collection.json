@@ -377,6 +377,121 @@
           }
         }
       ]
+    },
+    {
+      "name": "6. Recently Viewed (Protected)",
+      "item": [
+        {
+          "name": "POST Record Recently Viewed",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"media_id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/recently-viewed",
+              "host": ["{{base_url}}"],
+              "path": ["api", "recently-viewed"]
+            }
+          }
+        },
+        {
+          "name": "GET Recently Viewed History",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/recently-viewed",
+              "host": ["{{base_url}}"],
+              "path": ["api", "recently-viewed"]
+            }
+          }
+        },
+        {
+          "name": "DELETE Single Recently Viewed",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/recently-viewed/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "recently-viewed", "1"]
+            }
+          }
+        },
+        {
+          "name": "DELETE Clear All Recently Viewed",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/recently-viewed",
+              "host": ["{{base_url}}"],
+              "path": ["api", "recently-viewed"]
+            }
+          }
+        },
+        {
+          "name": "POST Recently Viewed Invalid Media (422 Validation)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"media_id\": 999999\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/recently-viewed",
+              "host": ["{{base_url}}"],
+              "path": ["api", "recently-viewed"]
+            }
+          }
+        },
+        {
+          "name": "DELETE Other User Recently Viewed (403 Forbidden)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/recently-viewed/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "recently-viewed", "1"]
+            }
+          }
+        }
+      ]
     }
   ]
 }
